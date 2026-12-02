@@ -879,6 +879,64 @@
             color: #e2e8f0;
         }
 
+
+        /* Video Gallery Section */
+        .video-gallery-card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 12px;
+            margin-bottom: 10px;
+            border: 1px solid #e2e8f0;
+            border-left: 4px solid #dc2626;
+            box-shadow: var(--shadow-sm);
+        }
+        .video-gallery-card.fb-card {
+            border-left-color: #1877f2;
+        }
+        .vg-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+        .vg-title {
+            font-weight: 700;
+            font-size: 0.94rem;
+            color: var(--primary);
+        }
+        .vg-badge {
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 10px;
+            flex-shrink: 0;
+        }
+        .vg-badge.yt { background: #fee2e2; color: #b91c1c; }
+        .vg-badge.fb { background: #dbeafe; color: #1d4ed8; }
+        .vg-badge.other { background: #f1f5f9; color: #334155; }
+        .vg-watch-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            width: 100%;
+            margin-top: 8px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: #fff;
+            text-decoration: none;
+            background: linear-gradient(90deg, #dc2626, #b91c1c);
+        }
+        .vg-watch-btn.fb {
+            background: linear-gradient(90deg, #1877f2, #1d4ed8);
+        }
+        .vg-watch-btn.other {
+            background: linear-gradient(90deg, #0f172a, #1e3a8a);
+        }
+
         /* Social Feed & Notice Cards */
         .feed-card {
             background: #fff;
@@ -1327,6 +1385,15 @@
                 <div id="completed-matches-list"></div>
             </div>
 
+            <!-- 4.5. Custom Video Gallery Links -->
+            <div id="video-links-section">
+                <div class="sec-header">
+                    <h2 class="sec-title">🎥 ভিডিও গ্যালারি</h2>
+                    <span class="sec-badge" id="video-count-badge">০টি ভিডিও</span>
+                </div>
+                <div id="video-links-list"></div>
+            </div>
+
             <!-- 5. Notice Board -->
             <div id="notice-section">
                 <div class="sec-header">
@@ -1498,7 +1565,7 @@
 
                 <div class="m-field">
                     <label>খেলার তারিখ ও সময়:</label>
-                    <input type="text" id="match-time-input" placeholder="যেমন: আজ সন্ধ্যা ৭:০০ ঘটিকা">
+                    <input type="text" id="match-time-input" placeholder="যেমন: ০৫ ডিসেম্বর ২০২৬">
                 </div>
 
                 <div class="m-2col m-field">
@@ -1586,7 +1653,7 @@
                         <select id="sf1-teamA"></select>
                         <select id="sf1-teamB"></select>
                     </div>
-                    <input type="text" id="sf1-time" placeholder="সময় (যেমন: রাত ৮:০০)">
+                    <input type="text" id="sf1-time" placeholder="তারিখ (যেমন: ০৬ ডিসেম্বর ২০২৬)">
                 </div>
 
                 <div style="background:#fff; padding:10px; border-radius:10px; border:1px solid #e9d5ff; margin-bottom:8px;">
@@ -1595,7 +1662,7 @@
                         <select id="sf2-teamA"></select>
                         <select id="sf2-teamB"></select>
                     </div>
-                    <input type="text" id="sf2-time" placeholder="সময় (যেমন: রাত ৯:০০)">
+                    <input type="text" id="sf2-time" placeholder="তারিখ (যেমন: ০৬ ডিসেম্বর ২০২৬)">
                 </div>
 
                 <div style="background:#fff; padding:10px; border-radius:10px; border:1px solid #fcd34d; margin-bottom:10px;">
@@ -1604,7 +1671,7 @@
                         <select id="final-teamA"></select>
                         <select id="final-teamB"></select>
                     </div>
-                    <input type="text" id="final-time" placeholder="ফাইনালের সময়">
+                    <input type="text" id="final-time" placeholder="ফাইনালের তারিখ (যেমন: ০৮ ডিসেম্বর ২০২৬)">
                 </div>
 
                 <button type="button" class="m-btn" style="background:#9333ea;" onclick="saveKnockoutStageSettings()">💾 নকআউট তথ্য সেভ করুন</button>
@@ -1618,7 +1685,7 @@
                     <select id="extra-match-teamB"></select>
                 </div>
                 <div class="m-field">
-                    <input type="text" id="extra-match-time" placeholder="সময় (যেমন: রাত ৯:৩০)">
+                    <input type="text" id="extra-match-time" placeholder="তারিখ (যেমন: ০৫ ডিসেম্বর ২০২৬)">
                 </div>
                 <button class="m-btn" style="background:#0284c7;" onclick="addExtraTodayMatch()">➕ শিডিউলে যুক্ত করুন</button>
                 <div id="admin-extra-matches-list" style="margin-top:10px;"></div>
@@ -1705,6 +1772,21 @@
                         <button class="m-btn" style="background:#4f46e5;" onclick="addManualCompletedMatch()">তালিকায় যুক্ত করুন</button>
                     </div>
                 </details>
+            </div>
+
+            <!-- 7.5. Custom Video Gallery Links Management -->
+            <div class="admin-section-card" style="border-color:#93c5fd; background:#eff6ff;">
+                <h3>🎥 ভিডিও গ্যালারি লিংক যুক্ত করুন (YouTube / Facebook)</h3>
+                <div class="m-field">
+                    <label>ভিডিওর শিরোনাম:</label>
+                    <input type="text" id="custom-video-title" placeholder="যেমন: ঈগলস বনাম টাইটানস হাইলাইটস">
+                </div>
+                <div class="m-field">
+                    <label>ভিডিও লিংক (YouTube বা Facebook URL):</label>
+                    <input type="url" id="custom-video-url" placeholder="https://www.youtube.com/watch?v=... অথবা https://www.facebook.com/...">
+                </div>
+                <button type="button" class="m-btn" style="background:#1d4ed8; margin-bottom:10px;" onclick="addCustomVideoLink()">➕ ভিডিও গ্যালারিতে যুক্ত করুন</button>
+                <div id="admin-video-links-manage"></div>
             </div>
 
             <!-- 8. Notice & Password -->
@@ -1922,7 +2004,7 @@
         const [y, m, d] = dateKey.split('-');
         const dt = new Date(parseInt(y), parseInt(m) - 1, parseInt(d));
         const dayName = dt.toLocaleDateString('bn-BD', { weekday: 'short' });
-        const formattedDate = dt.toLocaleDateString('bn-BD', { day: 'numeric', month: 'short' });
+        const formattedDate = dt.toLocaleDateString('bn-BD', { day: 'numeric', month: 'long', year: 'numeric' });
         return { formattedDate, dayName };
     }
 
@@ -2041,6 +2123,7 @@
             final: { teamA: "", teamB: "", time: "", scoreA: null, scoreB: null, winner: "" }
         },
         completedMatches: [],
+        videoLinks: [],
         followers: [],
         notices: [],
         posts: [],
@@ -2060,6 +2143,7 @@
             extraTodayMatches: state.extraTodayMatches || [],
             knockoutStage: state.knockoutStage,
             completedMatches: state.completedMatches || [],
+            videoLinks: state.videoLinks || [],
             followers: state.followers || [],
             notices: state.notices || [],
             posts: state.posts || [],
@@ -2132,6 +2216,7 @@
             final: { teamA: "", teamB: "", time: "", scoreA: null, scoreB: null, winner: "", ...(ck.final || {}) }
         };
         state.completedMatches = cloudData.completedMatches || [];
+        state.videoLinks = cloudData.videoLinks || [];
         state.followers = cloudData.followers || [];
         state.notices = cloudData.notices || [];
         state.posts = cloudData.posts || [];
@@ -2446,7 +2531,7 @@
             const container = document.getElementById('notice-popup-content');
             container.innerHTML = state.notices.slice(0, 3).map(n => `
                 <div style="background:#fff; border-left:4px solid var(--brand-red); padding:10px 12px; border-radius:10px; margin-bottom:8px; box-shadow:var(--shadow-sm);">
-                    <div style="font-weight:700; font-size:0.92rem; margin-bottom:4px;">${n.text}</div>
+                    <div style="font-weight:700; font-size:0.92rem; margin-bottom:4px;">${escapeHtml(n.text)}</div>
                     <small style="color:var(--muted); font-size:0.74rem;">🕒 ${n.time}</small>
                 </div>
             `).join('');
@@ -2580,7 +2665,7 @@
             <div class="ko-match-item ${isGrandFinal ? 'final-highlight' : ''}">
                 <div class="ko-item-top">
                     <span class="ko-label-chip">${badgeText}</span>
-                    ${matchObj && matchObj.time ? `<span style="font-size:0.74rem; color:#fde68a;">⏰ ${matchObj.time}</span>` : ''}
+                    ${matchObj && matchObj.time ? `<span style="font-size:0.74rem; color:#fde68a;">📅 ${matchObj.time}</span>` : ''}
                 </div>
                 <div class="ko-teams-flex">
                     ${teamAHtml}
@@ -3024,6 +3109,7 @@
         const fbUrl = document.getElementById('archive-fb-url').value.trim();
 
         saveCompletedMatchArchive(teamA, teamB, scoreA, scoreB, ytUrl, fbUrl, roundType);
+        render();
         document.getElementById('archive-yt-url').value = '';
         document.getElementById('archive-fb-url').value = '';
         const winner = scoreA > scoreB ? teamA : teamB;
@@ -3034,6 +3120,7 @@
     function deleteCompletedMatch(matchId) {
         if (!confirm("এই ম্যাচের রেকর্ডটি মুছে ফেলবেন?")) return;
         state.completedMatches = state.completedMatches.filter(item => item.id !== matchId);
+        render();
         syncStateToCloud();
     }
 
@@ -3271,6 +3358,117 @@
             buildKnockoutMatchupHtml("👑 গ্র্যান্ড ফাইনাল", ko.final, true, "১ম সেমি বিজয়ী", "২য় সেমি বিজয়ী");
     }
 
+    function escapeHtml(str) {
+        if (!str) return "";
+        return String(str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+
+    function detectVideoPlatform(url) {
+        const lower = (url || "").toLowerCase();
+        if (lower.includes("youtube.com") || lower.includes("youtu.be")) return "yt";
+        if (lower.includes("facebook.com") || lower.includes("fb.watch") || lower.includes("fb.com")) return "fb";
+        return "other";
+    }
+
+    function addCustomVideoLink() {
+        const titleInput = document.getElementById('custom-video-title');
+        const urlInput = document.getElementById('custom-video-url');
+        const title = titleInput.value.trim();
+        let url = urlInput.value.trim();
+
+        if (!title) {
+            alert("ভিডিওর একটি শিরোনাম লিখুন!");
+            return;
+        }
+        if (!url) {
+            alert("YouTube বা Facebook ভিডিওর লিংক দিন!");
+            return;
+        }
+        if (!/^https?:\/\//i.test(url)) {
+            url = "https://" + url;
+        }
+
+        const todayFormatted = formatDateBangla(getTodayDateKey()).formattedDate;
+        const platform = detectVideoPlatform(url);
+
+        if (!state.videoLinks) state.videoLinks = [];
+        state.videoLinks.unshift({
+            id: Date.now(),
+            title,
+            url,
+            platform,
+            date: todayFormatted
+        });
+
+        titleInput.value = '';
+        urlInput.value = '';
+        render();
+        broadcastPushNotification(`🎥 নতুন ভিডিও যুক্ত হয়েছে: ${title}`);
+        alert("✅ ভিডিও লিংকটি গ্যালারিতে যুক্ত হয়েছে!");
+    }
+
+    function deleteCustomVideoLink(id) {
+        if (!confirm("এই ভিডিও লিংকটি মুছে ফেলবেন?")) return;
+        state.videoLinks = (state.videoLinks || []).filter(v => v.id !== id);
+        render();
+        syncStateToCloud();
+    }
+
+    function renderVideoGallery() {
+        const listEl = document.getElementById('video-links-list');
+        const badgeEl = document.getElementById('video-count-badge');
+        const adminListEl = document.getElementById('admin-video-links-manage');
+        const videos = state.videoLinks || [];
+
+        if (badgeEl) {
+            badgeEl.innerText = `${videos.length.toLocaleString('bn-BD')}টি ভিডিও`;
+        }
+
+        if (!listEl) return;
+
+        if (videos.length === 0) {
+            listEl.innerHTML = `<div class="mobile-card" style="text-align:center; color:var(--muted); font-size:0.86rem;">এখনো কোনো ভিডিও যুক্ত করা হয়নি।</div>`;
+        } else {
+            listEl.innerHTML = videos.map(v => {
+                const platform = v.platform || detectVideoPlatform(v.url);
+                const badgeText = platform === 'yt' ? '▶️ YouTube' : (platform === 'fb' ? '📘 Facebook' : '🎬 ভিডিও');
+                const btnText = platform === 'yt' ? '▶️ YouTube-এ ভিডিও দেখুন' : (platform === 'fb' ? '📘 Facebook-এ ভিডিও দেখুন' : '🎬 ভিডিওটি দেখুন');
+                const cardClass = platform === 'fb' ? 'fb-card' : '';
+                return `
+                    <div class="video-gallery-card ${cardClass}">
+                        <div class="vg-header">
+                            <div class="vg-title">🎬 ${escapeHtml(v.title)}</div>
+                            <span class="vg-badge ${platform}">${badgeText}</span>
+                        </div>
+                        <div style="font-size:0.75rem; color:var(--muted);">📅 ${escapeHtml(v.date || '')}</div>
+                        <a href="${escapeHtml(v.url)}" target="_blank" rel="noopener noreferrer" class="vg-watch-btn ${platform}">${btnText} ↗</a>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        if (adminListEl) {
+            if (videos.length === 0) {
+                adminListEl.innerHTML = '<p style="color:#64748b; margin:0; font-size:0.8rem;">কোনো ভিডিও লিংক যুক্ত নেই।</p>';
+            } else {
+                adminListEl.innerHTML = videos.map(v => `
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; background:#fff; padding:8px 10px; border-radius:8px; border:1px solid #bfdbfe; margin-bottom:6px; font-size:0.8rem;">
+                        <div style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                            <strong>${escapeHtml(v.title)}</strong>
+                            <div style="font-size:0.72rem; color:#64748b;">📅 ${escapeHtml(v.date || '')}</div>
+                        </div>
+                        <button type="button" onclick="deleteCustomVideoLink(${v.id})" style="background:#dc2626; color:#fff; border:none; padding:4px 8px; border-radius:6px; font-weight:700; flex-shrink:0;">✕</button>
+                    </div>
+                `).join('');
+            }
+        }
+    }
+
     function renderCompletedMatches() {
         const listEl = document.getElementById('completed-matches-list');
         const adminManageEl = document.getElementById('admin-completed-matches-manage');
@@ -3317,6 +3515,7 @@
         renderExtraTodayMatches();
         renderKnockoutSection();
         renderCompletedMatches();
+        renderVideoGallery();
 
         const sortedTeams = [...state.teams].sort((a, b) => {
             if (b.points !== a.points) return b.points - a.points;
@@ -3370,7 +3569,7 @@
             const stageTag = getRoundLabelBangla(m.roundType || "robin");
             bannerHeadingEl.innerText = `🔥 আজকের খেলা • ${stageTag}`;
             if (m.time) {
-                matchTimeEl.innerText = `⏰ ${m.time}`;
+                matchTimeEl.innerText = `📅 ${m.time}`;
                 matchTimeEl.style.display = "inline-block";
             } else {
                 matchTimeEl.style.display = "none";
@@ -3507,7 +3706,7 @@
         document.getElementById('notice-feed').innerHTML = state.notices.length ? 
             state.notices.map(n => `
                 <div class="feed-card" style="border-left:4px solid var(--brand-red);">
-                    <div style="font-size:0.88rem; font-weight:600;">${n.text}</div>
+                    <div style="font-size:0.88rem; font-weight:600;">${escapeHtml(n.text)}</div>
                     <small style="color:var(--muted); font-size:0.72rem;">🕒 ${n.time}</small>
                 </div>
             `).join('') : '<div class="mobile-card" style="text-align:center; color:var(--muted); font-size:0.86rem;">কোনো নোটিশ নেই</div>';
@@ -3519,10 +3718,10 @@
             socialFeed.innerHTML = state.posts.map((p, idx) => `
                 <div class="feed-card">
                     <div class="feed-top">
-                        <span>👤 ${p.author}</span>
+                        <span>👤 ${escapeHtml(p.author)}</span>
                         <small style="color:var(--muted); font-weight:500;">${p.time}</small>
                     </div>
-                    ${p.text ? `<div class="feed-body-text">${p.text}</div>` : ''}
+                    ${p.text ? `<div class="feed-body-text">${escapeHtml(p.text)}</div>` : ''}
                     ${p.image ? `<img src="${p.image}" class="feed-photo">` : ''}
                     <div class="react-strip">
                         <button class="react-chip-btn ${p.userReact === 'like' ? 'active' : ''}" onclick="toggleReaction(${idx}, 'like')">👍 ${p.likes || 0}</button>
@@ -3650,6 +3849,7 @@
         document.getElementById('edit-team-p1-file').value = '';
         document.getElementById('edit-team-p2-file').value = '';
 
+        render();
         broadcastPushNotification(`🖼️ "${team.name}" দলের তথ্য আপডেট হয়েছে।`);
         alert("✅ আপডেট হয়েছে!");
     }
