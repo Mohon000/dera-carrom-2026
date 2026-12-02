@@ -3,748 +3,341 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ডেরা ক্যারাম টুর্নামেন্ট ২০২৬</title>
-    <!-- Firebase SDKs for Real-Time Sync & Notifications -->
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Noto+Sans+Bengali:wght@500;700;900&display=swap');
+    <title>ডেরা ক্যারাম টুর্নামেন্ট ২০২৬ | লাইভ ড্যাশবোর্ড</title>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Firebase Realtime Database SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
 
+    <style>
         :root {
-            --bg-grad: radial-gradient(circle, #2c3e50 0%, #000000 100%);
-            --card-bg: rgba(255, 255, 255, 0.96);
             --primary: #1a2a6c;
             --secondary: #b21f1f;
             --accent: #fdbb2d;
-            --text-dark: #2c3e50;
-            --text-light: #ffffff;
+            --bg: #f4f7f6;
+            --card: #ffffff;
+            --text: #333;
             --succ: #27ae60;
         }
 
         body {
-            font-family: 'Noto Sans Bengali', 'Hind Siliguri', sans-serif;
-            background: var(--bg-grad), url('https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=1920&q=80');
-            background-blend-mode: overlay;
-            background-size: cover;
-            background-attachment: fixed;
-            color: var(--text-dark);
+            font-family: 'Hind Siliguri', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
             margin: 0;
-            padding: 16px 14px 80px 14px;
-        }
-
-        .container { max-width: 1050px; margin: 0 auto; }
-
-        /* Top Toast Notification */
-        #live-toast {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            background: linear-gradient(135deg, #1a2a6c, #b21f1f);
-            color: #fff;
-            padding: 16px 24px;
-            border-radius: 14px;
-            border: 2px solid var(--accent);
-            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
-            z-index: 9999;
-            display: none;
-            max-width: 340px;
-            animation: slideIn 0.4s ease;
-        }
-        @keyframes slideIn {
-            from { transform: translateX(120%); opacity: 0; }
-            to { transform: translateX(0); opacity: 1; }
-        }
-
-        /* Cloud Sync Status Pill */
-        .cloud-sync-badge {
-            background: rgba(16, 185, 129, 0.18);
-            border: 1px solid #34d399;
-            color: #a7f3d0;
-            padding: 4px 14px;
-            border-radius: 30px;
-            font-size: 0.85rem;
-            font-weight: 700;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .cloud-sync-dot {
-            width: 8px;
-            height: 8px;
-            background: #10b981;
-            border-radius: 50%;
-            box-shadow: 0 0 8px #10b981;
-        }
-
-        /* Floating Corner Admin Lock Button */
-        .admin-lock-fab {
-            position: fixed;
-            bottom: 22px;
-            right: 22px;
-            width: 56px;
-            height: 56px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, #1a2a6c, #0f172a);
-            color: var(--accent);
-            border: 2.5px solid var(--accent);
-            font-size: 1.5rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            box-shadow: 0 8px 25px rgba(0,0,0,0.85);
-            z-index: 4500;
-            transition: all 0.3s ease;
-        }
-        .admin-lock-fab:hover {
-            transform: scale(1.12);
-            background: var(--accent);
-            color: #000;
-        }
-
-        /* Modals */
-        .modal-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.88);
-            backdrop-filter: blur(8px);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            z-index: 5000;
-            padding: 16px;
-            overflow: hidden;
-        }
-        .modal-box {
-            background: #fff;
-            max-width: 440px;
-            width: 100%;
-            padding: 28px;
-            border-radius: 24px;
-            text-align: center;
-            border: 3px solid var(--accent);
-            box-shadow: 0 20px 50px rgba(0,0,0,0.9);
-            position: relative;
-            z-index: 5002;
-            animation: popZoom 0.3s ease;
-        }
-        @keyframes popZoom {
-            from { transform: scale(0.88); opacity: 0; }
-            to { transform: scale(1); opacity: 1; }
-        }
-
-        /* Reusable Popup Header & Body */
-        .custom-popup-box {
-            max-width: 560px;
             padding: 0;
-            overflow: hidden;
-            border: 3px solid var(--accent);
-        }
-        .custom-popup-header {
-            background: linear-gradient(135deg, #1a2a6c, #b21f1f);
-            color: #fff;
-            padding: 15px 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 2px solid var(--accent);
-        }
-        .custom-popup-header h3 {
-            margin: 0;
-            font-size: 1.25rem;
-            color: var(--accent);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            text-align: left;
-        }
-        .popup-close-btn {
-            background: rgba(255, 255, 255, 0.18);
-            border: 1.5px solid #fff;
-            color: #fff;
-            width: 34px;
-            height: 34px;
-            border-radius: 50%;
-            font-size: 1.1rem;
-            font-weight: 900;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: 0.2s;
-            flex-shrink: 0;
-        }
-        .popup-close-btn:hover {
-            background: #ef4444;
-            border-color: #ef4444;
-            transform: rotate(90deg);
-        }
-        .custom-popup-body {
-            padding: 20px;
-            text-align: left;
-            background: #fffdf7;
-            max-height: 410px;
-            overflow-y: auto;
-        }
-        .notice-popup-item {
-            background: #fff;
-            border-left: 5px solid var(--secondary);
-            padding: 14px 16px;
-            border-radius: 10px;
-            box-shadow: 0 3px 10px rgba(0,0,0,0.06);
-            margin-bottom: 12px;
-        }
-        .notice-popup-item:last-child { margin-bottom: 0; }
-        .notice-popup-text {
-            font-size: 1.05rem;
             line-height: 1.6;
-            color: #1e293b;
-            margin: 0 0 6px 0;
-            white-space: pre-wrap;
-            font-weight: 600;
         }
 
-        /* Fireworks / Chandelier Sparkles for Winner Celebration Popup */
-        .fireworks-stage {
-            position: absolute;
-            inset: 0;
-            pointer-events: none;
-            z-index: 5001;
-            overflow: hidden;
-        }
-        .spark-burst {
-            position: absolute;
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            animation: sparkFly 1.6s ease-out infinite;
-        }
-        @keyframes sparkFly {
-            0% { transform: translate(0, 0) scale(0.3); opacity: 1; }
-            70% { opacity: 1; }
-            100% { transform: translate(var(--tx), var(--ty)) scale(1.2); opacity: 0; }
-        }
-        .chandelier-glow {
-            position: absolute;
-            top: -10px;
-            left: 50%;
-            transform: translateX(-50%);
-            font-size: 2.2rem;
-            letter-spacing: 12px;
-            animation: chandelierSwing 2s ease-in-out infinite alternate;
-            pointer-events: none;
-            z-index: 5003;
-            text-shadow: 0 0 20px #fdbb2d, 0 0 35px #ff4d4d;
-        }
-        @keyframes chandelierSwing {
-            from { transform: translateX(-50%) rotate(-3deg) scale(0.98); }
-            to { transform: translateX(-50%) rotate(3deg) scale(1.05); }
-        }
-        .winner-celebration-card {
-            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #31102f 100%);
-            color: #fff;
-            border-radius: 18px;
-            padding: 20px 16px;
-            text-align: center;
-            border: 2px solid var(--accent);
-            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
-        }
-        .winner-photos-row {
-            display: flex;
-            justify-content: center;
-            gap: 22px;
-            margin: 14px 0;
-            flex-wrap: wrap;
-        }
-        .winner-player-item {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 6px;
-        }
-        .winner-player-item img {
-            width: 92px;
-            height: 92px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 4px solid var(--accent);
-            box-shadow: 0 0 24px rgba(253, 187, 45, 0.85);
-        }
-        .winner-player-item span {
-            background: rgba(255,255,255,0.14);
-            padding: 3px 14px;
-            border-radius: 20px;
-            font-weight: 800;
-            font-size: 0.95rem;
-            color: #fde68a;
-            border: 1px solid rgba(253, 187, 45, 0.45);
-        }
-        .congrats-ribbon {
-            background: linear-gradient(90deg, #f59e0b, #ef4444, #f59e0b);
-            color: #fff;
-            padding: 10px 16px;
-            border-radius: 12px;
-            font-size: 1.12rem;
-            font-weight: 900;
-            margin-top: 12px;
-            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.5);
-        }
-
-        /* Knockout Matchup Card inside 3rd Popup & Main Dashboard */
-        .knockout-box-card {
-            background: linear-gradient(135deg, #1a2a6c 0%, #b21f1f 100%);
-            color: #fff;
-            border-radius: 16px;
-            padding: 16px;
-            margin-bottom: 12px;
-            border: 2px solid var(--accent);
-            box-shadow: 0 8px 20px rgba(0,0,0,0.25);
-        }
-        .knockout-badge-title {
-            display: inline-block;
-            background: var(--accent);
-            color: #111;
-            font-weight: 900;
-            padding: 4px 16px;
-            border-radius: 30px;
-            font-size: 0.9rem;
-            margin-bottom: 10px;
-        }
-        .knockout-teams-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-around;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-        .ko-team-unit {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 6px;
-            min-width: 110px;
-        }
-        .ko-avatars {
-            display: flex;
-            gap: 6px;
-        }
-        .ko-avatars img {
-            width: 46px;
-            height: 46px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 2px solid var(--accent);
-        }
-        .ko-team-name {
-            font-size: 1.15rem;
-            font-weight: 900;
-            color: #fff;
-        }
-        .ko-vs-circle {
-            width: 44px;
-            height: 44px;
-            border-radius: 50%;
-            background: #000;
-            border: 2px solid var(--accent);
-            color: var(--accent);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 900;
-            font-style: italic;
-        }
-
-        /* Team History Card inside Popup */
-        .team-detail-banner {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 16px;
-            background: #eef2ff;
-            padding: 14px;
-            border-radius: 14px;
-            border: 1.5px solid #c7d2fe;
-            margin-bottom: 16px;
-            flex-wrap: wrap;
-        }
-        .team-detail-player {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            background: #fff;
-            padding: 6px 12px;
-            border-radius: 30px;
-            border: 1px solid #cbd5e1;
-            font-weight: 700;
-            font-size: 0.92rem;
-        }
-        .team-detail-player img {
-            width: 34px;
-            height: 34px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 2px solid var(--accent);
-        }
-        .history-match-card {
-            background: #fff;
-            border: 1px solid #cbd5e1;
-            border-left: 5px solid var(--primary);
-            border-radius: 12px;
-            padding: 12px 15px;
-            margin-bottom: 10px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-        }
-        .history-match-card.won { border-left-color: var(--succ); }
-        .history-match-card.lost { border-left-color: var(--secondary); }
-
-        .captcha-wrapper {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin: 10px 0 14px 0;
-        }
-        .captcha-display {
-            flex: 1;
-            background: linear-gradient(135deg, #1a2a6c, #2c3e50);
-            color: var(--accent);
-            font-size: 2rem;
-            font-weight: 900;
-            letter-spacing: 8px;
-            padding: 10px;
-            border-radius: 12px;
-            user-select: none;
-            border: 1.5px dashed var(--accent);
-        }
-        .refresh-captcha-btn {
-            background: #f1f3f6;
-            border: 2px solid #ccc;
-            border-radius: 12px;
-            padding: 14px 16px;
-            font-size: 1.3rem;
-            cursor: pointer;
-        }
-        #reg-captcha, #admin-pass-input {
-            text-align: center;
-            font-size: 1.3rem;
-            font-weight: 800;
-            letter-spacing: 4px;
-            background: #f8fafc;
-            border: 2px solid var(--primary);
+        .container {
+            max-width: 980px;
+            margin: 20px auto;
+            padding: 15px;
         }
 
         header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 32px 20px;
             text-align: center;
-            color: var(--text-light);
-            margin-bottom: 22px;
-            padding: 24px 16px;
-            background: linear-gradient(135deg, rgba(15, 20, 40, 0.92), rgba(30, 15, 35, 0.92));
-            border-radius: 22px;
-            box-shadow: 0 12px 35px rgba(0,0,0,0.85);
-            border: 1.5px solid var(--accent);
+            border-radius: 20px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.18);
+            margin-bottom: 24px;
             position: relative;
         }
 
-        h1 { 
-            margin: 0 0 10px 0; 
-            font-size: 2.5rem; 
-            font-weight: 900; 
-            background: linear-gradient(45deg, #ffffff, var(--accent)); 
-            -webkit-background-clip: text; 
-            -webkit-text-fill-color: transparent; 
-        }
-        @media (max-width: 600px) {
-            h1 { font-size: 1.8rem; }
+        header h1 {
+            margin: 0;
+            font-size: 2.3rem;
+            letter-spacing: 0.5px;
+            text-shadow: 0 2px 6px rgba(0,0,0,0.3);
         }
 
         .subtitle-badge {
             display: inline-block;
+            background: rgba(255,255,255,0.18);
+            border: 1px solid rgba(255,255,255,0.35);
+            padding: 4px 18px;
+            border-radius: 30px;
+            margin-top: 8px;
+            font-weight: 600;
             font-size: 1rem;
-            font-weight: 700;
-            color: #111;
-            background: linear-gradient(90deg, #fdbb2d, #f5af19);
-            padding: 5px 22px;
-            border-radius: 50px;
-            letter-spacing: 0.5px;
-            box-shadow: 0 4px 15px rgba(253, 187, 45, 0.4);
-            margin: 0;
         }
 
         .header-meta-bar {
             display: flex;
             justify-content: center;
             align-items: center;
-            gap: 12px;
-            margin-top: 12px;
+            gap: 10px;
             flex-wrap: wrap;
+            margin-top: 10px;
         }
 
         .total-visitor-badge {
-            background: rgba(255, 255, 255, 0.12);
-            border: 1px solid rgba(253, 187, 45, 0.5);
-            color: #fff;
-            padding: 4px 14px;
-            border-radius: 30px;
-            font-size: 0.88rem;
-            font-weight: 700;
-        }
-        .total-visitor-badge strong { color: var(--accent); }
-
-        .panel { display: none; background: var(--card-bg); padding: 24px; border-radius: 25px; box-shadow: 0 15px 35px rgba(0,0,0,0.5); }
-        @media (max-width: 600px) { .panel { padding: 16px; border-radius: 18px; } }
-        .panel.active { display: block; }
-
-        h2 { color: var(--primary); border-bottom: 4px solid var(--accent); padding-bottom: 8px; margin-top: 0; font-weight: 700; display: inline-block; font-size: 1.35rem; }
-
-        /* Compact Admin Visitor Bar */
-        .admin-compact-stats-bar {
-            background: #eff6ff;
-            border: 1.5px solid #93c5fd;
-            border-radius: 14px;
-            padding: 12px 16px;
-            margin-bottom: 22px;
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 8px;
-        }
-        .admin-stats-line {
-            font-size: 0.96rem;
-            font-weight: 700;
-            color: #1e293b;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-            align-items: center;
-        }
-        .admin-stat-pill {
-            background: #fff;
-            border: 1px solid #cbd5e1;
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 0.9rem;
-        }
-        .daily-db-trigger-btn {
-            background: var(--primary);
-            color: #fff;
-            border: none;
-            padding: 6px 14px;
-            border-radius: 8px;
-            font-size: 0.88rem;
-            font-weight: 700;
-            cursor: pointer;
-            font-family: inherit;
             display: inline-flex;
             align-items: center;
             gap: 6px;
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid var(--accent);
+            color: #fff;
+            padding: 4px 16px;
+            border-radius: 20px;
+            font-size: 0.92rem;
+            font-weight: 600;
         }
-        .daily-db-trigger-btn:hover { background: #1e3a8a; }
 
-        /* Points Table & Clickable Team Cell */
-        .table-wrap { overflow-x: auto; margin-top: 12px; }
-        table { width: 100%; border-collapse: separate; border-spacing: 0; border-radius: 15px; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
-        th { background: var(--primary); color: white; padding: 12px 8px; font-size: 0.98rem; white-space: nowrap; }
-        td { padding: 12px 8px; text-align: center; font-weight: 600; border-bottom: 1px solid #eee; background: white; vertical-align: middle; }
-        tr:nth-child(even) td { background: #fdfdfd; }
-
-        .team-cell-clickable {
-            cursor: pointer;
-            display: flex;
-            flex-direction: column;
+        .cloud-sync-badge {
+            display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 4px 6px;
-            border-radius: 10px;
-            transition: background 0.2s;
+            background: rgba(22, 101, 52, 0.85);
+            border: 1px solid #4ade80;
+            color: #dcfce7;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
         }
-        .team-cell-clickable:hover {
-            background: #eef2ff;
+
+        .cloud-sync-dot {
+            width: 8px;
+            height: 8px;
+            background: #4ade80;
+            border-radius: 50%;
+            display: inline-block;
+            animation: pulse 1.5s infinite;
         }
-        .team-title-link {
-            font-weight: 800;
-            color: var(--primary);
-            font-size: 1.05rem;
-            text-decoration: underline dotted var(--accent);
-            text-underline-offset: 3px;
-        }
-        .team-mini-players {
+
+        /* Subtle Corner Admin Lock Button */
+        .corner-admin-lock {
+            position: fixed;
+            bottom: 14px;
+            right: 14px;
+            width: 34px;
+            height: 34px;
+            background: rgba(26, 42, 108, 0.25);
+            color: rgba(255, 255, 255, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            font-size: 0.95rem;
+            cursor: pointer;
+            z-index: 999;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-        .mini-player-chip {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            background: #f1f5f9;
-            border: 1px solid #cbd5e1;
-            padding: 2px 8px 2px 3px;
-            border-radius: 20px;
-            font-size: 0.78rem;
-            color: #334155;
-            font-weight: 700;
-        }
-        .mini-player-chip img {
-            width: 22px;
-            height: 22px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 1.5px solid var(--accent);
+            backdrop-filter: blur(4px);
+            transition: all 0.25s ease;
         }
 
-        /* Completed Matches / All Games Video Archive Cards */
-        .match-archive-card {
-            background: linear-gradient(135deg, #ffffff, #f8fafc);
-            border: 1.5px solid #cbd5e1;
-            border-left: 6px solid var(--primary);
-            border-radius: 16px;
-            padding: 16px 18px;
-            margin-bottom: 12px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 12px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
-        }
-        .match-archive-info {
-            flex: 1;
-            min-width: 220px;
-        }
-        .match-archive-title {
-            font-size: 1.12rem;
-            font-weight: 800;
-            color: var(--primary);
-            margin-bottom: 6px;
-        }
-        .match-archive-result {
-            display: inline-block;
-            background: #fef3c7;
-            color: #92400e;
-            border: 1px solid #f59e0b;
-            padding: 4px 12px;
-            border-radius: 8px;
-            font-size: 0.92rem;
-            font-weight: 700;
-        }
-        .match-archive-links {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-        .replay-link-btn {
-            text-decoration: none;
-            padding: 8px 15px;
-            border-radius: 50px;
-            font-size: 0.88rem;
-            font-weight: 800;
+        .corner-admin-lock:hover {
+            background: var(--primary);
             color: #fff;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            transition: 0.2s;
-            box-shadow: 0 3px 10px rgba(0,0,0,0.18);
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
         }
-        .replay-link-btn:hover { transform: translateY(-2px); opacity: 0.92; }
-        .replay-yt { background: #dc2626; }
-        .replay-fb { background: #1877f2; }
 
-        /* Banner */
+        .panel {
+            display: none;
+            background: var(--card);
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 6px 25px rgba(0,0,0,0.06);
+        }
+
+        .panel.active {
+            display: block;
+            animation: fadeIn 0.35s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            color: var(--primary);
+            border-bottom: 2px solid var(--accent);
+            padding-bottom: 8px;
+            margin-top: 25px;
+        }
+
+        /* Enhanced Hero Banner */
         .banner {
-            background: linear-gradient(135deg, rgba(15, 20, 45, 0.85) 0%, rgba(160, 25, 25, 0.78) 50%, rgba(10, 15, 35, 0.90) 100%), 
-                        url('https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=1400&q=85');
-            background-size: cover;
-            background-position: center;
+            background: linear-gradient(135deg, #0f172a, #1e293b, #334155);
             color: white;
             padding: 32px 20px;
-            border-radius: 22px;
+            border-radius: 20px;
             text-align: center;
-            box-shadow: 0 15px 40px rgba(0,0,0,0.85);
-            margin-bottom: 20px;
-            border: 2px solid var(--accent);
+            margin-bottom: 25px;
+            border: 2px solid rgba(253, 187, 45, 0.4);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.25);
+            position: relative;
+            overflow: hidden;
         }
+
         .banner.secondary-schedule-banner {
-            background: linear-gradient(135deg, rgba(17, 24, 39, 0.94) 0%, rgba(30, 58, 138, 0.88) 50%, rgba(15, 23, 42, 0.95) 100%);
+            background: linear-gradient(135deg, #1e1b4b, #312e81, #1e293b);
             padding: 24px 18px;
-            border: 1.5px solid rgba(253, 187, 45, 0.75);
-        }
-        .banner h2 { color: white; border-bottom: none; font-size: 2rem; text-shadow: 0 3px 10px rgba(0,0,0,0.9); margin-bottom: 6px; }
-        .banner.secondary-schedule-banner h2 { font-size: 1.55rem; }
-        .match-time { font-size: 1.05rem; color: var(--accent); font-weight: 700; margin-bottom: 24px; background: rgba(0,0,0,0.75); display: inline-block; padding: 5px 20px; border-radius: 30px; border: 1px solid var(--accent); }
-        
-        @media (max-width: 600px) {
-            .banner { padding: 22px 14px; }
-            .banner h2 { font-size: 1.55rem; }
-            .match-time { font-size: 0.92rem; padding: 4px 14px; margin-bottom: 18px; }
+            margin-bottom: 20px;
         }
 
-        .match-up { 
-            display: grid; 
-            grid-template-columns: 1fr auto 1fr; 
-            align-items: center; 
-            gap: 24px; 
-            max-width: 850px;
-            margin: 0 auto;
-        }
-        @media (max-width: 720px) {
-            .match-up { grid-template-columns: 1fr; gap: 16px; }
-            .vs-wrapper { margin: 4px 0; }
+        .banner h2 {
+            color: var(--accent);
+            border: none;
+            margin: 0 0 8px 0;
+            font-size: 1.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
         }
 
-        .team-group { 
-            display: flex; 
-            flex-direction: column; 
-            align-items: center; 
-            gap: 12px; 
+        .match-time {
+            display: inline-block;
+            background: rgba(253, 187, 45, 0.15);
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 4px 18px;
+            border-radius: 20px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 18px;
+        }
+
+        .standby-match-box {
             background: rgba(255, 255, 255, 0.08);
-            backdrop-filter: blur(8px);
-            padding: 18px 16px;
-            border-radius: 18px;
-            border: 1px solid rgba(253, 187, 45, 0.35);
-            box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+            border: 1.5px dashed rgba(253, 187, 45, 0.65);
+            border-radius: 16px;
+            padding: 26px 20px;
+            max-width: 560px;
+            margin: 10px auto 4px auto;
         }
 
-        .players-photos { display: flex; gap: 18px; justify-content: center; }
-        .player-card-mini { display: flex; flex-direction: column; align-items: center; gap: 5px; }
-        .player-photo { width: 78px; height: 78px; border-radius: 50%; border: 3px solid var(--accent); object-fit: cover; box-shadow: 0 6px 18px rgba(0,0,0,0.9); background: #222; }
-        @media (max-width: 600px) {
-            .player-photo { width: 66px; height: 66px; }
-        }
-        .player-name-tag { font-size: 0.85rem; background: rgba(0,0,0,0.7); padding: 2px 10px; border-radius: 10px; color: #f8fafc; border: 1px solid rgba(253,187,45,0.4); }
-        
-        .team-badge { 
-            background: linear-gradient(90deg, rgba(0,0,0,0.85), rgba(26, 42, 108, 0.9), rgba(0,0,0,0.85)); 
-            padding: 8px 20px; 
-            border-radius: 12px; 
-            border: 1.5px solid var(--accent); 
-            width: 85%; 
-            text-align: center; 
-            font-size: 1.25rem; 
-            font-weight: 800;
+        .standby-match-box h3 {
+            margin: 0 0 6px 0;
+            color: #fde68a;
+            font-size: 1.35rem;
         }
 
-        .vs-wrapper { display: flex; flex-direction: column; align-items: center; justify-content: center; }
-        .vs-wrapper::before, .vs-wrapper::after { content: ''; width: 2px; height: 36px; background: linear-gradient(to bottom, transparent, var(--accent), transparent); }
-        @media (max-width: 720px) { .vs-wrapper::before, .vs-wrapper::after { display: none; } }
-        .vs { 
-            width: 66px; height: 66px; border-radius: 50%;
-            background: radial-gradient(circle, #ff512f 0%, #b21f1f 100%);
+        .standby-match-box p {
+            margin: 0;
+            color: #cbd5e1;
+            font-size: 0.98rem;
+        }
+
+        .match-up {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 20px;
+            margin-top: 10px;
+        }
+
+        .team-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.06);
+            padding: 18px 12px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .players-photos {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 12px;
+        }
+
+        .player-card-mini {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .player-photo {
+            width: 82px;
+            height: 82px;
+            border-radius: 50%;
+            object-fit: cover;
             border: 3px solid var(--accent);
-            display: flex; align-items: center; justify-content: center;
-            font-size: 1.8rem; color: #fff; font-weight: 900; font-style: italic;
-            box-shadow: 0 0 25px rgba(253, 187, 45, 0.8);
-            margin: 6px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.45);
+            background: #2c3e50;
+            transition: transform 0.3s ease;
         }
-        
-        .live-control-btn { 
-            display: inline-block; padding: 12px 28px; border-radius: 50px; 
-            font-size: 1.1rem; font-weight: 800; background: #e74c3c; color: white; 
-            box-shadow: 0 0 25px #e74c3c; margin-top: 24px; animation: pulse 1.5s infinite; 
-            border: 2px solid #fff; cursor: pointer; font-family: inherit; transition: 0.3s;
+
+        .player-photo:hover {
+            transform: scale(1.08);
         }
-        .live-control-btn:hover { transform: scale(1.05); background: #c0392b; }
-        .live-control-btn.offline { background: #27ae60; box-shadow: 0 4px 15px rgba(39, 174, 96, 0.5); animation: none; border-color: #2ecc71; cursor: default; }
+
+        .player-name-tag {
+            margin-top: 6px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: #e2e8f0;
+            background: rgba(0,0,0,0.45);
+            padding: 2px 10px;
+            border-radius: 12px;
+        }
+
+        .team-badge {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            color: #fff;
+            padding: 6px 22px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 1.25rem;
+            border: 1.5px solid var(--accent);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .vs-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .vs {
+            font-size: 1.8rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ff4d4d, #b21f1f);
+            color: #fff;
+            width: 60px;
+            height: 60px;
+            line-height: 60px;
+            border-radius: 50%;
+            border: 3px solid var(--accent);
+            box-shadow: 0 0 20px rgba(255, 77, 77, 0.6);
+            text-align: center;
+        }
+
+        .live-control-btn {
+            background: linear-gradient(90deg, #ff4d4d, #dc2626);
+            color: white;
+            padding: 12px 26px;
+            border-radius: 30px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 22px;
+            border: 2px solid #fff;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(255, 77, 77, 0.7);
+            animation: pulse 1.6s infinite;
+            font-family: inherit;
+        }
+
+        .live-control-btn.offline {
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.3);
+            box-shadow: none;
+            animation: none;
+            cursor: default;
+            font-size: 0.98rem;
+        }
 
         @keyframes pulse {
             0% { transform: scale(1); }
@@ -752,389 +345,1177 @@
             100% { transform: scale(1); }
         }
 
-        /* LIVE STREAM & DUAL PLATFORM SWITCHER */
-        #live-stream-panel {
-            background: #0d1117;
+        /* Table Styles */
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+
+        th, td {
+            padding: 12px 10px;
+            text-align: center;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background-color: var(--primary);
+            color: white;
+            font-size: 1rem;
+        }
+
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        tr:hover { background-color: #f1f5f9; }
+
+        .team-cell-clickable {
+            cursor: pointer;
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            border-radius: 10px;
+            transition: background 0.2s;
+        }
+
+        .team-cell-clickable:hover {
+            background: #e2e8f0;
+        }
+
+        .team-title-link {
+            font-weight: 800;
+            color: var(--primary);
+            font-size: 1.05rem;
+            text-decoration: underline dotted;
+        }
+
+        .team-mini-players {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .mini-player-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #eef2ff;
+            border: 1px solid #c7d2fe;
+            color: #1e1b4b;
+            padding: 2px 8px;
+            border-radius: 14px;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        .mini-player-chip img {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        /* Knockout Stage Separate Window */
+        .knockout-window-wrapper {
+            margin-top: 28px;
+            background: linear-gradient(135deg, #0f172a, #1e1b4b);
+            border: 2.5px solid var(--accent);
+            border-radius: 20px;
+            padding: 20px;
             color: #fff;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.25);
+        }
+
+        .knockout-window-wrapper h2 {
+            color: var(--accent);
+            border-bottom: 1.5px solid rgba(253, 187, 45, 0.45);
+            margin-top: 0;
+            font-size: 1.45rem;
+        }
+
+        .knockout-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
+            gap: 14px;
+            margin-top: 14px;
+        }
+
+        .knockout-box-card {
+            background: rgba(255, 255, 255, 0.07);
+            color: #fff;
+            border-radius: 16px;
+            padding: 15px;
+            border: 1.5px solid rgba(253, 187, 45, 0.45);
+            box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .knockout-box-card.grand-final-card {
+            background: linear-gradient(145deg, rgba(180, 83, 9, 0.35), rgba(153, 27, 27, 0.45));
+            border: 2px solid #fbbf24;
+        }
+
+        .knockout-badge-title {
+            background: var(--accent);
+            color: #000;
+            font-weight: 900;
+            padding: 3px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            display: inline-block;
+        }
+
+        .knockout-teams-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .ko-team-unit {
+            flex: 1;
+            background: rgba(0,0,0,0.35);
+            padding: 10px 6px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.12);
+        }
+
+        .ko-team-unit.ko-winner-highlight {
+            border: 2px solid #4ade80;
+            background: rgba(22, 101, 52, 0.45);
+        }
+
+        .ko-avatars {
+            display: flex;
+            justify-content: center;
+            gap: 4px;
+            margin-bottom: 5px;
+        }
+
+        .ko-avatars img {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            object-fit: cover;
             border: 2px solid var(--accent);
         }
+
+        .ko-team-name {
+            font-weight: 800;
+            font-size: 0.98rem;
+            color: #fde68a;
+        }
+
+        .ko-score-pill {
+            display: inline-block;
+            margin-top: 4px;
+            background: rgba(255,255,255,0.15);
+            color: #fff;
+            padding: 1px 10px;
+            border-radius: 12px;
+            font-weight: 900;
+            font-size: 0.95rem;
+        }
+
+        .ko-vs-circle {
+            background: #dc2626;
+            color: #fff;
+            font-weight: 900;
+            width: 34px;
+            height: 34px;
+            line-height: 34px;
+            border-radius: 50%;
+            text-align: center;
+            border: 2px solid var(--accent);
+            font-size: 0.8rem;
+            flex-shrink: 0;
+        }
+
+        .ko-result-footer {
+            margin-top: 10px;
+            padding: 6px 10px;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.45);
+            text-align: center;
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: #cbd5e1;
+        }
+
+        .ko-result-footer.completed {
+            background: rgba(22, 101, 52, 0.75);
+            color: #dcfce7;
+            border: 1px solid #4ade80;
+        }
+
+        /* Completed Matches & Replay Links */
+        .match-archive-card {
+            background: #fff;
+            border: 1.5px solid #e2e8f0;
+            border-left: 5px solid var(--primary);
+            border-radius: 14px;
+            padding: 15px 18px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.03);
+        }
+
+        .match-archive-title {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .match-archive-result {
+            display: inline-block;
+            background: #dcfce7;
+            color: #166534;
+            font-weight: 700;
+            padding: 2px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-top: 4px;
+        }
+
+        .match-archive-links {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .replay-link-btn {
+            text-decoration: none;
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #fff;
+        }
+
+        .replay-yt { background: #dc2626; }
+        .replay-fb { background: #1877f2; }
+
+        /* Dedicated Live Stream & Cricket-Style Scoreboard Interface */
         .live-topbar {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 16px;
+            background: #0f172a;
+            color: #fff;
+            padding: 12px 18px;
+            border-radius: 14px;
+            margin-bottom: 14px;
             flex-wrap: wrap;
             gap: 10px;
         }
+
         .back-btn {
-            background: rgba(255,255,255,0.15);
-            color: #fff;
-            border: 1px solid var(--accent);
+            background: var(--accent);
+            color: #000;
+            border: none;
             padding: 8px 18px;
-            border-radius: 50px;
+            border-radius: 20px;
             font-weight: 700;
             cursor: pointer;
             font-family: inherit;
         }
-        .back-btn:hover { background: var(--accent); color: #000; }
 
         .stream-switcher-bar {
             display: flex;
-            gap: 10px;
-            margin-bottom: 16px;
-            flex-wrap: wrap;
             justify-content: center;
+            gap: 10px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
         }
+
         .stream-switch-btn {
-            padding: 10px 22px;
-            border-radius: 50px;
-            border: 2px solid #334155;
-            background: #1e293b;
-            color: #e2e8f0;
-            font-weight: 800;
-            font-size: 0.98rem;
+            padding: 8px 18px;
+            border-radius: 25px;
+            border: 2px solid #cbd5e1;
+            background: #fff;
+            font-weight: 700;
             cursor: pointer;
-            transition: 0.25s;
             font-family: inherit;
+            font-size: 0.95rem;
+            transition: all 0.2s;
         }
+
         .stream-switch-btn.active-yt {
             background: #dc2626;
-            border-color: #fca5a5;
             color: #fff;
-            box-shadow: 0 0 15px rgba(220, 38, 38, 0.6);
+            border-color: #dc2626;
         }
+
         .stream-switch-btn.active-fb {
             background: #1877f2;
-            border-color: #93c5fd;
             color: #fff;
-            box-shadow: 0 0 15px rgba(24, 119, 242, 0.6);
+            border-color: #1877f2;
         }
+
         .stream-switch-btn.active-both {
-            background: linear-gradient(90deg, #dc2626, #1877f2);
-            border-color: var(--accent);
-            color: #fff;
-            box-shadow: 0 0 15px rgba(253, 187, 45, 0.5);
+            background: var(--primary);
+            color: var(--accent);
+            border-color: var(--primary);
         }
 
         .dual-video-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 16px;
+            gap: 14px;
+            margin-bottom: 20px;
         }
-        @media (max-width: 750px) { .dual-video-grid { grid-template-columns: 1fr; } }
 
         .video-container {
             position: relative;
             width: 100%;
-            padding-top: 56.25%;
+            padding-bottom: 56.25%;
             background: #000;
             border-radius: 16px;
             overflow: hidden;
-            border: 2px solid #30363d;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+            margin-bottom: 16px;
+            border: 3px solid var(--primary);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.25);
         }
-        .video-container iframe, .video-placeholder {
-            position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%;
-            border: none;
+
+        .dual-video-grid .video-container {
+            margin-bottom: 0;
         }
+
         .video-platform-tag {
             position: absolute;
             top: 10px;
             left: 10px;
-            z-index: 10;
-            padding: 4px 12px;
-            border-radius: 8px;
+            z-index: 5;
+            padding: 3px 12px;
+            border-radius: 15px;
             font-size: 0.8rem;
-            font-weight: 800;
+            font-weight: 700;
             color: #fff;
-            pointer-events: none;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.5);
         }
+
+        .video-container iframe {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            border: none;
+        }
+
         .video-placeholder {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            background: radial-gradient(circle, #1f2937 0%, #090d16 100%);
-            color: #ccc;
+            background: radial-gradient(circle, #1e293b, #090d16);
+            color: #fff;
             text-align: center;
             padding: 20px;
             box-sizing: border-box;
         }
 
-        /* Cricket Broadcast Style Lower-Third Scoreboard */
+        /* Cricket-Style Scoreboard Strip */
         .cricket-scoreboard {
-            margin-top: 22px;
-            background: linear-gradient(90deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
-            border: 2px solid var(--accent);
-            border-radius: 16px;
+            background: linear-gradient(135deg, #0b132b, #1c2541);
+            color: #fff;
+            border-radius: 18px;
             overflow: hidden;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.7);
+            border: 2px solid var(--accent);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.22);
         }
+
         .sb-header {
-            background: linear-gradient(90deg, #b21f1f, #1a2a6c);
-            padding: 10px 20px;
-            display: flex;
-            justify-content: space-between;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            padding: 8px 18px;
             font-size: 0.95rem;
             font-weight: 700;
-            color: var(--accent);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
             flex-wrap: wrap;
             gap: 8px;
         }
+
         .sb-main {
             display: grid;
             grid-template-columns: 1fr auto 1fr;
             align-items: center;
-            padding: 20px;
+            padding: 18px;
             gap: 15px;
         }
-        @media (max-width: 650px) { .sb-main { grid-template-columns: 1fr; text-align: center; } }
+
         .sb-team {
             display: flex;
             align-items: center;
             justify-content: space-between;
             background: rgba(255,255,255,0.06);
-            padding: 14px 20px;
-            border-radius: 12px;
-            border-left: 5px solid #475569;
-            transition: all 0.3s ease;
+            padding: 12px 16px;
+            border-radius: 14px;
+            border: 2px solid transparent;
+            transition: all 0.3s;
         }
-        .sb-team.right { border-left: none; border-right: 5px solid #475569; }
+
         .sb-team.active-striker {
-            background: rgba(231, 76, 60, 0.22);
             border-color: #ff4d4d;
-            box-shadow: 0 0 22px rgba(231, 76, 60, 0.65);
-        }
-        .sb-team.active-striker .sb-team-name {
-            color: #ff6b6b;
-            text-shadow: 0 0 12px rgba(255, 77, 77, 0.95);
-        }
-        .sb-team-info { display: flex; align-items: center; gap: 12px; }
-        .sb-avatars { display: flex; }
-        .sb-avatars img { width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--accent); object-fit: cover; margin-right: -10px; }
-        .sb-team-name { font-size: 1.35rem; font-weight: 800; margin-left: 14px; transition: 0.3s; }
-        .sb-score { font-size: 2.5rem; font-weight: 900; color: var(--accent); }
-        .sb-score small { font-size: 1rem; color: #94a3b8; font-weight: 600; }
-        .sb-center-target {
-            text-align: center;
-            background: rgba(0,0,0,0.5);
-            padding: 10px 18px;
-            border-radius: 12px;
-            border: 1px solid rgba(253,187,45,0.4);
+            background: rgba(255, 77, 77, 0.14);
+            box-shadow: 0 0 15px rgba(255, 77, 77, 0.3);
         }
 
-        /* 4-Player Rotation Strip */
-        .rotation-strip {
-            background: #0b1324;
-            padding: 12px 20px;
-            border-top: 1px solid #1e293b;
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 10px;
-        }
-        @media (max-width: 650px) { .rotation-strip { grid-template-columns: repeat(2, 1fr); } }
-        .rot-seat {
-            background: rgba(255,255,255,0.05);
-            border: 1.5px solid #334155;
-            border-radius: 10px;
-            padding: 8px 10px;
-            text-align: center;
-            font-size: 0.9rem;
-            transition: 0.3s;
-        }
-        .rot-seat.current-turn {
-            background: rgba(220, 38, 38, 0.28);
-            border-color: #ff4d4d;
-            box-shadow: 0 0 15px rgba(255, 77, 77, 0.6);
-            color: #fff;
-            font-weight: 800;
+        .sb-team.right {
+            flex-direction: row-reverse;
+            text-align: right;
         }
 
-        /* Hit-by-Hit Timeline Bar */
-        .hit-timeline-bar {
-            background: #0b1120;
-            padding: 12px 20px;
-            border-top: 1px solid #1e293b;
+        .sb-team-info {
             display: flex;
             align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
+            gap: 12px;
         }
-        .hit-pill {
-            background: rgba(255,255,255,0.08);
-            border: 1px solid #334155;
-            padding: 5px 12px;
-            border-radius: 20px;
-            font-size: 0.88rem;
+
+        .sb-team.right .sb-team-info {
+            flex-direction: row-reverse;
+        }
+
+        .sb-avatars {
+            display: flex;
+        }
+
+        .sb-avatars img {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            border: 2px solid var(--accent);
+            object-fit: cover;
+            margin-right: -10px;
+        }
+
+        .sb-team-name {
+            font-size: 1.25rem;
             font-weight: 700;
-            color: #f8fafc;
+            margin-left: 14px;
         }
-        .hit-pill.red-got {
-            border-color: #ef4444;
-            background: rgba(239, 68, 68, 0.2);
-            color: #fca5a5;
+
+        .sb-score {
+            font-size: 2.3rem;
+            font-weight: 900;
+            color: var(--accent);
+            line-height: 1;
         }
-        .sb-footer {
+
+        .sb-score small {
+            font-size: 0.95rem;
+            color: #94a3b8;
+            font-weight: 600;
+        }
+
+        .sb-center-target {
+            text-align: center;
+            padding: 8px 14px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 12px;
+            border: 1px solid rgba(253, 187, 45, 0.4);
+        }
+
+        .rotation-strip {
+            background: #111827;
+            padding: 10px 16px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .rot-seat {
+            background: rgba(255,255,255,0.05);
+            padding: 8px 10px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 0.88rem;
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #cbd5e1;
+        }
+
+        .rot-seat.current-turn {
+            background: rgba(255, 77, 77, 0.25);
+            border: 1.5px solid #ff4d4d;
+            color: #fff;
+            font-weight: 700;
+            box-shadow: 0 0 12px rgba(255, 77, 77, 0.35);
+        }
+
+        .hit-timeline-bar {
             background: #090d16;
-            padding: 10px 20px;
+            padding: 10px 16px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        .hit-pill {
+            display: inline-block;
+            background: #1e293b;
+            border: 1px solid var(--accent);
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .hit-pill.red-got {
+            background: #991b1b;
+            border-color: #fca5a5;
+        }
+
+        .sb-footer {
+            background: rgba(0,0,0,0.45);
+            padding: 10px 18px;
             text-align: center;
             font-size: 1rem;
             color: #e2e8f0;
-            border-top: 1px solid #1e293b;
+            border-top: 1px solid rgba(255,255,255,0.1);
         }
 
-        /* Admin Controls */
-        .guti-grid {
-            display: grid;
-            grid-template-columns: repeat(9, 1fr);
-            gap: 8px;
-            margin-top: 8px;
-        }
-        @media (max-width: 550px) { .guti-grid { grid-template-columns: repeat(5, 1fr); } }
-        .guti-btn {
-            padding: 12px 0;
-            font-size: 1.15rem;
-            font-weight: 800;
-            border: 2px solid #cbd5e1;
-            border-radius: 10px;
-            background: #fff;
-            cursor: pointer;
-            transition: 0.2s;
-            font-family: inherit;
-        }
-        .guti-btn.selected {
-            background: var(--primary);
-            color: #fff;
-            border-color: var(--accent);
-            transform: scale(1.05);
-        }
+        /* Admin Hit Scoring Controls */
         .striker-choice-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 12px;
-            margin-top: 8px;
-        }
-        .striker-choice-btn {
-            padding: 14px;
-            font-size: 1.05rem;
-            font-weight: 800;
-            border-radius: 12px;
-            border: 2px solid #cbd5e1;
-            background: #fff;
-            cursor: pointer;
-            transition: 0.25s;
-            font-family: inherit;
-        }
-        .striker-choice-btn.active-winner {
-            background: linear-gradient(135deg, #16a34a, #15803d);
-            color: #fff;
-            border-color: #86efac;
-            box-shadow: 0 0 18px rgba(22, 163, 74, 0.55);
+            gap: 10px;
+            margin-top: 6px;
         }
 
-        /* Live Result Summary Box inside Admin Scoring */
-        .admin-live-result-summary {
-            background: #ffffff;
+        .striker-choice-btn {
+            padding: 12px;
+            border: 2px solid #cbd5e1;
+            border-radius: 12px;
+            background: #fff;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        .striker-choice-btn.active-winner {
+            background: #dcfce7;
+            border-color: var(--succ);
+            color: #14532d;
+            box-shadow: 0 0 0 3px rgba(39, 174, 96, 0.2);
+        }
+
+        .guti-grid {
+            display: grid;
+            grid-template-columns: repeat(9, 1fr);
+            gap: 6px;
+            margin-top: 6px;
+        }
+
+        .guti-btn {
+            padding: 10px 4px;
+            border: 2px solid #cbd5e1;
+            border-radius: 10px;
+            background: #fff;
+            font-weight: 800;
+            font-size: 1.05rem;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .guti-btn.selected {
+            background: var(--primary);
+            color: var(--accent);
+            border-color: var(--primary);
+        }
+
+        .match-settled-banner {
+            background: #dcfce7;
             border: 2px solid var(--succ);
-            border-radius: 14px;
-            padding: 14px 16px;
-            margin-top: 16px;
+            color: #14532d;
+            padding: 14px;
+            border-radius: 12px;
+            font-weight: 700;
+            text-align: center;
             margin-bottom: 14px;
         }
+
+        .admin-live-result-summary {
+            background: #ffffff;
+            border: 2px solid var(--primary);
+            border-radius: 14px;
+            padding: 14px 16px;
+            margin-top: 14px;
+        }
+
         .admin-result-scores-row {
             display: flex;
             justify-content: space-around;
             align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
-            font-size: 1.12rem;
+            font-size: 1.15rem;
             font-weight: 800;
-            color: #1e293b;
+            color: var(--primary);
             margin-bottom: 8px;
         }
+
         .admin-result-leader-tag {
             text-align: center;
-            background: #dcfce7;
-            color: #166534;
+            background: #fef3c7;
+            color: #92400e;
             padding: 6px 12px;
-            border-radius: 8px;
-            font-weight: 800;
-            font-size: 0.96rem;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.95rem;
         }
 
-        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
-        @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
-        label { display: block; font-weight: 700; margin-bottom: 6px; color: var(--text-dark); }
-        input, select, textarea { width: 100%; padding: 11px; border: 2px solid #ddd; border-radius: 12px; font-size: 1rem; box-sizing: border-box; font-family: inherit; }
-        input:focus, select:focus, textarea:focus { border-color: var(--primary); outline: none; }
-        button.action-btn { background: var(--succ); color: white; border: none; padding: 14px 24px; font-size: 1.05rem; font-weight: 700; border-radius: 12px; cursor: pointer; transition: 0.3s; width: 100%; font-family: inherit; }
-        button.action-btn:hover { background: #219150; transform: translateY(-2px); }
-        button.action-btn:disabled { background: #94a3b8; cursor: not-allowed; transform: none; }
+        /* Compact One-Line Admin Visitor Stats Bar */
+        .admin-compact-stats-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f8fafc;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 14px;
+            padding: 10px 14px;
+            margin-bottom: 18px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
 
-        /* Combined Social Feed & Gallery */
-        .section-box { margin-top: 34px; border-top: 3px dashed var(--accent); padding-top: 26px; }
-        .post-composer { background: #f4f6f9; padding: 18px; border-radius: 18px; border: 1.5px solid #dce1e8; margin-bottom: 22px; }
-        .composer-row { display: flex; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
-        .emoji-picker-bar { display: flex; gap: 8px; align-items: center; margin: 10px 0; flex-wrap: wrap; }
-        .emoji-insert-btn { background: #fff; border: 1px solid #ccc; border-radius: 8px; padding: 6px 10px; font-size: 1.2rem; cursor: pointer; }
-        
-        .feed-card { background: #fff; border: 1px solid #e0e0e0; padding: 18px; border-radius: 18px; margin-bottom: 16px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
-        .feed-header { display: flex; justify-content: space-between; align-items: center; font-weight: 700; color: var(--primary); margin-bottom: 10px; }
-        .feed-text { font-size: 1.05rem; line-height: 1.6; margin: 8px 0; white-space: pre-wrap; }
-        .feed-img { max-width: 100%; max-height: 400px; border-radius: 14px; display: block; margin: 12px auto; }
-        
-        .reaction-bar { display: flex; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #eee; flex-wrap: wrap; }
-        .react-btn { background: #f1f3f6; border: 1px solid #dce1e8; border-radius: 50px; padding: 6px 12px; font-size: 0.9rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; font-family: inherit; }
-        .react-btn:hover { background: #e2e8f0; transform: translateY(-2px); }
-        .react-btn.active { background: #fff3cd; border-color: var(--accent); color: #856404; }
+        .admin-stats-line {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #1e293b;
+        }
 
-        .noti-badge { background: var(--secondary); color: white; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; display: inline-block; margin-bottom: 8px; }
-        .admin-box { background: #f8f9f9; padding: 18px; border-radius: 15px; margin-bottom: 22px; border: 1px solid #e0e0e0; }
-        .follower-chip { display: inline-block; background: #e8f4fd; color: #1a2a6c; border: 1px solid #b6d4fe; padding: 6px 14px; border-radius: 20px; margin: 4px; font-weight: 700; font-size: 0.9rem; }
-        .match-settled-banner {
-            background: linear-gradient(135deg, #065f46, #047857);
+        .admin-stat-pill {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            padding: 4px 12px;
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .daily-db-trigger-btn {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        /* Modals & Popups */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.88);
+            backdrop-filter: blur(6px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 5000;
+            padding: 15px;
+            box-sizing: border-box;
+        }
+
+        .modal-box {
+            background: #fff;
+            padding: 28px 24px;
+            border-radius: 22px;
+            max-width: 440px;
+            width: 100%;
+            text-align: center;
+            border: 3px solid var(--accent);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+            position: relative;
+        }
+
+        .custom-popup-box {
+            max-width: 540px;
+            padding: 0;
+            overflow: hidden;
+            text-align: left;
+        }
+
+        .custom-popup-header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: #fff;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .custom-popup-header h3 {
+            margin: 0;
+            font-size: 1.25rem;
+        }
+
+        .popup-close-btn {
+            background: rgba(255,255,255,0.22);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.5);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-size: 1rem;
+            font-weight: 900;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .popup-close-btn:hover {
+            background: #ef4444;
+        }
+
+        .custom-popup-body {
+            padding: 20px;
+            max-height: 72vh;
+            overflow-y: auto;
+            background: #f8fafc;
+        }
+
+        /* Notice Popup Card */
+        .notice-popup-item {
+            background: #fff;
+            border-left: 5px solid var(--secondary);
+            padding: 14px 16px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+        }
+
+        .notice-popup-text {
+            font-size: 1.08rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin: 0 0 6px 0;
+        }
+
+        /* Winner Celebration Popup + Fireworks & Chandelier */
+        .fireworks-stage {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 5001;
+            overflow: hidden;
+        }
+
+        .chandelier-glow {
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 2.3rem;
+            letter-spacing: 12px;
+            z-index: 5002;
+            pointer-events: none;
+            animation: chandelierSwing 2s ease-in-out infinite alternate;
+            text-shadow: 0 0 20px #fdbb2d, 0 0 35px #ff4d4d;
+        }
+
+        @keyframes chandelierSwing {
+            from { transform: translateX(-50%) scale(0.96); opacity: 0.85; }
+            to { transform: translateX(-50%) scale(1.06); opacity: 1; }
+        }
+
+        .spark-burst {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            animation: fireworkExplode 1.6s ease-out infinite;
+        }
+
+        @keyframes fireworkExplode {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+        }
+
+        .winner-celebration-card {
+            background: radial-gradient(circle at top, #1e1b4b, #0f172a);
+            color: #fff;
+            border-radius: 16px;
+            padding: 20px 16px;
+            text-align: center;
+            border: 2px solid var(--accent);
+            box-shadow: 0 0 25px rgba(253, 187, 45, 0.45);
+        }
+
+        .winner-photos-row {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 16px 0;
+        }
+
+        .winner-player-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .winner-player-item img {
+            width: 86px;
+            height: 86px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--accent);
+            box-shadow: 0 0 18px rgba(253, 187, 45, 0.7);
+        }
+
+        .winner-player-item span {
+            margin-top: 6px;
+            font-weight: 800;
+            color: #fde68a;
+            font-size: 0.95rem;
+        }
+
+        .congrats-ribbon {
+            background: linear-gradient(90deg, #f59e0b, #ef4444, #f59e0b);
+            color: #fff;
+            font-weight: 900;
+            font-size: 1.15rem;
+            padding: 8px 18px;
+            border-radius: 30px;
+            display: inline-block;
+            margin-top: 6px;
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.5);
+        }
+
+        /* Team History Details Modal */
+        .team-detail-banner {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 18px;
+            background: linear-gradient(135deg, #1e293b, #0f172a);
             color: #fff;
             padding: 14px;
-            border-radius: 12px;
-            text-align: center;
-            font-weight: 800;
-            font-size: 1.05rem;
+            border-radius: 14px;
             margin-bottom: 14px;
-            border: 2px solid var(--accent);
+            border: 1.5px solid var(--accent);
+        }
+
+        .team-detail-player {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .team-detail-player img {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2.5px solid var(--accent);
+        }
+
+        .team-detail-player span {
+            margin-top: 4px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: #fde68a;
+        }
+
+        .history-match-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 12px 14px;
+            margin-bottom: 10px;
+            border: 1px solid #e2e8f0;
+            border-left: 5px solid var(--primary);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+        }
+
+        .history-match-card.won { border-left-color: var(--succ); }
+        .history-match-card.lost { border-left-color: var(--secondary); }
+
+        .captcha-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin: 12px 0;
+        }
+
+        .captcha-display {
+            background: repeating-linear-gradient(45deg, #1e293b, #1e293b 10px, #334155 10px, #334155 20px);
+            color: var(--accent);
+            font-size: 1.9rem;
+            font-weight: 900;
+            letter-spacing: 8px;
+            padding: 10px 22px;
+            border-radius: 12px;
+            border: 2px dashed var(--accent);
+            user-select: none;
+            font-family: monospace;
+        }
+
+        .refresh-captcha-btn {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 12px;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        /* Live Notification Toast Banner */
+        #live-toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: #fff;
+            padding: 16px 22px;
+            border-radius: 14px;
+            border-left: 6px solid var(--accent);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            z-index: 6000;
+            display: none;
+            max-width: 340px;
+            animation: slideInRight 0.4s ease;
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(120%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Combined Gallery & Social Feed Styling */
+        .post-composer {
+            background: #f8fafc;
+            border: 1.5px solid #e2e8f0;
+            padding: 18px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+        }
+
+        .composer-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .emoji-picker-bar {
+            display: flex;
+            gap: 8px;
+            margin: 10px 0 14px 0;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .emoji-insert-btn {
+            background: #fff;
+            border: 1px solid #cbd5e1;
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-size: 1.15rem;
+            cursor: pointer;
+            transition: transform 0.15s;
+        }
+
+        .emoji-insert-btn:hover {
+            transform: scale(1.15);
+            background: #fef9c3;
+        }
+
+        .feed-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            padding: 18px;
+            border-radius: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.03);
+        }
+
+        .feed-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .feed-text {
+            font-size: 1.05rem;
+            margin-bottom: 12px;
+            color: #1e293b;
+        }
+
+        .feed-img {
+            width: 100%;
+            max-height: 360px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            border: 1px solid #ddd;
+        }
+
+        .reaction-bar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            border-top: 1px solid #f1f5f9;
+            padding-top: 12px;
+        }
+
+        .react-btn {
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            padding: 6px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .react-btn:hover, .react-btn.active {
+            background: #e0e7ff;
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* Admin Styling */
+        .admin-box {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid #e0e0e0;
+            margin-bottom: 20px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        label { font-weight: 600; display: block; margin-bottom: 5px; }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            font-size: 1rem;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+
+        button.action-btn {
+            background: var(--succ);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 12px;
+            font-size: 1.05rem;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            font-family: inherit;
+        }
+
+        button.action-btn:hover { opacity: 0.92; }
+        button.action-btn:disabled { background: #94a3b8; cursor: not-allowed; }
+
+        .noti-badge {
+            background: #fff3cd;
+            color: #856404;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .follower-chip {
+            display: inline-block;
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin: 4px;
+        }
+
+        @media (max-width: 720px) {
+            .match-up { grid-template-columns: 1fr; gap: 14px; }
+            .vs { margin: 0 auto; width: 50px; height: 50px; line-height: 50px; font-size: 1.4rem; }
+            .form-grid { grid-template-columns: 1fr; }
+            .sb-main { grid-template-columns: 1fr; text-align: center; }
+            .sb-team, .sb-team.right { flex-direction: column; text-align: center; gap: 10px; }
+            .sb-team-info, .sb-team.right .sb-team-info { flex-direction: column; }
+            .sb-team-name { margin-left: 0; }
+            .rotation-strip { grid-template-columns: 1fr 1fr; }
+            .guti-grid { grid-template-columns: repeat(5, 1fr); }
+            .dual-video-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
 <body>
 
-<!-- Toast Notification -->
-<div id="live-toast">
-    <strong id="toast-title" style="color: var(--accent); display:block; margin-bottom:4px;">🔔 নতুন আপডেট!</strong>
-    <span id="toast-msg" style="font-size: 0.95rem;"></span>
-</div>
+<!-- Subtle Corner Admin Lock Icon -->
+<button class="corner-admin-lock" id="corner-admin-btn" title="অ্যাডমিন লগইন" onclick="handleAdminLockClick()">🔒</button>
 
-<!-- Floating Corner Admin Lock Icon -->
-<button class="admin-lock-fab" id="corner-admin-btn" title="অ্যাডমিন প্যানেল লগইন" onclick="handleAdminLockClick()">🔒</button>
+<!-- Live Push Notification Toast -->
+<div id="live-toast">
+    <strong style="color:var(--accent); display:block; margin-bottom:4px;">🔔 লাইভ টুর্নামেন্ট আপডেট</strong>
+    <span id="toast-msg" style="font-size:0.95rem;"></span>
+</div>
 
 <!-- Admin Password Login Modal -->
 <div class="modal-overlay" id="admin-login-modal">
-    <div class="modal-box">
-        <h2 style="border:none; margin-bottom:5px; font-size:1.7rem;">🔐 অ্যাডমিন প্রবেশ</h2>
-        <p style="color:#555; margin-top:0;">অ্যাডমিন প্যানেলে প্রবেশ করতে পাসওয়ার্ড দিন।<br><small style="color:#888;">(প্রাথমিক পাসওয়ার্ড: 1234)</small></p>
-        
-        <div style="text-align:left; margin-bottom:18px;">
-            <label for="admin-pass-input">অ্যাডমিন পাসওয়ার্ড:</label>
-            <input type="password" id="admin-pass-input" placeholder="••••" autocomplete="off">
-        </div>
-
+    <div class="modal-box" style="max-width: 360px;">
+        <h2 style="border:none; margin-top:0; font-size:1.5rem;">🔐 অ্যাডমিন প্রবেশ</h2>
+        <p style="color:#666; font-size:0.95rem;">কন্ট্রোল প্যানেলে প্রবেশ করতে অ্যাডমিন পাসওয়ার্ড দিন:</p>
+        <input type="password" id="admin-pass-input" placeholder="পাসওয়ার্ড লিখুন..." style="margin-bottom:14px; text-align:center; font-size:1.1rem;">
         <div style="display:flex; gap:10px;">
-            <button type="button" class="action-btn" style="background: #64748b; flex:1;" onclick="closeAdminModal()">বাতিল</button>
-            <button type="button" class="action-btn" style="background: var(--primary); flex:2;" onclick="verifyAdminPassword()">প্রবেশ করুন</button>
+            <button type="button" class="action-btn" style="background:#64748b;" onclick="closeAdminModal()">বাতিল</button>
+            <button type="button" class="action-btn" style="background:var(--primary);" onclick="verifyAdminPassword()">প্রবেশ করুন</button>
         </div>
     </div>
 </div>
 
-<!-- Follower Login / Registration Modal -->
+<!-- Visitor Registration & Verification Modal -->
 <div class="modal-overlay" id="follower-modal">
     <div class="modal-box">
         <h2 style="border:none; margin-bottom:5px; font-size:1.8rem;">🎯 টুর্নামেন্টে স্বাগতম!</h2>
@@ -1190,12 +1571,12 @@
 
 <!-- 3rd Popup: Semi-Final & Final Announcement Popup -->
 <div class="modal-overlay" id="knockout-popup-modal">
-    <div class="modal-box custom-popup-box" style="max-width: 580px;">
+    <div class="modal-box custom-popup-box" style="max-width: 620px;">
         <div class="custom-popup-header" style="background: linear-gradient(135deg, #312e81, #991b1b);">
-            <h3 id="knockout-popup-header-title">🔥 নকআউট পর্ব: সেমিফাইনাল / ফাইনাল</h3>
+            <h3 id="knockout-popup-header-title">🔥 নকআউট পর্ব: সেমিফাইনাল ও ফাইনাল</h3>
             <button type="button" class="popup-close-btn" title="বন্ধ করুন" onclick="closeKnockoutPopup()">✕</button>
         </div>
-        <div class="custom-popup-body" id="knockout-popup-content"></div>
+        <div class="custom-popup-body" id="knockout-popup-content" style="background:#0f172a;"></div>
         <div style="padding: 12px 20px; background: #fff; border-top: 1px solid #eee;">
             <button type="button" class="action-btn" style="background: var(--primary); padding: 10px 20px; font-size: 1rem;" onclick="closeKnockoutPopup()">ঠিক আছে, ড্যাশবোর্ডে প্রবেশ করুন</button>
         </div>
@@ -1259,10 +1640,17 @@
     <div id="visitor-panel" class="panel active">
         <!-- Primary Today's Match Banner -->
         <div class="banner">
-            <h2>🔥 আজকের খেলা</h2>
-            <div class="match-time" id="v-match-time">সময়: সন্ধ্যা ৭:০০ ঘটিকা</div>
+            <h2 id="v-banner-heading">🎯 ডেরা ক্যারাম টুর্নামেন্ট ২০২৬</h2>
+            <div class="match-time" id="v-match-time" style="display:none;"></div>
             
-            <div class="match-up">
+            <!-- Standby Message when no match is scheduled yet -->
+            <div id="v-standby-match-box" class="standby-match-box">
+                <h3>⏳ এখনো কোনো খেলা শুরু হয়নি</h3>
+                <p>খেলার সময়সূচি ও অংশগ্রহণকারী দল নির্ধারিত হলে এখানে জানিয়ে দেওয়া হবে।</p>
+            </div>
+
+            <!-- Active Matchup Display (Visible only when Admin selects 2 teams) -->
+            <div class="match-up" id="v-active-matchup" style="display:none;">
                 <!-- Team A -->
                 <div class="team-group">
                     <div class="players-photos">
@@ -1275,7 +1663,7 @@
                             <span class="player-name-tag" id="v-pA2-name">খেলোয়াড় ২</span>
                         </div>
                     </div>
-                    <div class="team-badge" id="v-teamA">ঈগলস</div>
+                    <div class="team-badge" id="v-teamA">দল ১</div>
                 </div>
 
                 <!-- Center VS -->
@@ -1295,19 +1683,19 @@
                             <span class="player-name-tag" id="v-pB2-name">খেলোয়াড় ২</span>
                         </div>
                     </div>
-                    <div class="team-badge" id="v-teamB">টাইটানস</div>
+                    <div class="team-badge" id="v-teamB">দল ২</div>
                 </div>
             </div>
             
             <div id="live-badge-container"></div>
         </div>
 
-        <!-- Additional Today's Scheduled Matches (Auto-generated when Admin adds more than 1 match) -->
+        <!-- Additional Today's Scheduled Matches -->
         <div id="extra-today-matches-container"></div>
 
-        <!-- Points Table Section -->
+        <!-- Robin Round Points Table Section (Remains preserved for Robin Round only) -->
         <div id="points-table-section">
-            <h2>📊 টুর্নামেন্ট পয়েন্ট টেবিল <span id="round-stage-badge" style="font-size:0.85rem; background:var(--accent); color:#000; padding:3px 12px; border-radius:20px; vertical-align:middle; margin-left:6px;">রবিন রাউন্ড</span></h2>
+            <h2>📊 রবিন রাউন্ড পয়েন্ট টেবিল <span id="round-stage-badge" style="font-size:0.85rem; background:var(--accent); color:#000; padding:3px 12px; border-radius:20px; vertical-align:middle; margin-left:6px;">রবিন রাউন্ড</span></h2>
             <p style="margin: 2px 0 8px 0; font-size: 0.86rem; color: #555;">* প্রত্যেক দল প্রত্যেকের সাথে ১টি করে ম্যাচ খেলবে। যেকোনো দল বা খেলোয়াড়ের নামের ওপর ক্লিক করলে বিস্তারিত দেখা যাবে।</p>
             <div class="table-wrap">
                 <table id="points-table">
@@ -1327,10 +1715,11 @@
             </div>
         </div>
 
-        <!-- Knockout Stage Section (Semi-Final & Final - Automatically moves/appears below Points Table) -->
-        <div id="knockout-stage-section" style="display:none; margin-top: 28px;">
-            <h2 id="knockout-section-heading">🏆 সেমিফাইনাল ও ফাইনাল পর্ব</h2>
-            <div id="knockout-cards-container" style="margin-top: 12px;"></div>
+        <!-- Separate Knockout Window (Semi-Finals & Grand Final Results & Live Progression) -->
+        <div id="knockout-stage-section" class="knockout-window-wrapper" style="display:none;">
+            <h2 id="knockout-section-heading">🏆 নকআউট পর্ব: সেমিফাইনাল ও গ্র্যান্ড ফাইনাল</h2>
+            <p style="margin: 0 0 10px 0; font-size: 0.9rem; color: #cbd5e1;">* ১ম ও ২য় সেমিফাইনালের বিজয়ী দুই দল স্বয়ংক্রিয়ভাবে গ্র্যান্ড ফাইনালে উন্নীত হবে।</p>
+            <div id="knockout-cards-container" class="knockout-grid-3"></div>
         </div>
 
         <!-- ALL COMPLETED MATCHES & REPLAY VIDEO LINKS -->
@@ -1393,7 +1782,7 @@
 
         <div class="cricket-scoreboard">
             <div class="sb-header">
-                <span>🏆 ডেরা ক্যারাম টুর্নামেন্ট ২০২৬ • লাইভ বোর্ড স্কোরকার্ড</span>
+                <span id="sb-match-stage-title">🏆 ডেরা ক্যারাম টুর্নামেন্ট ২০২৬ • লাইভ বোর্ড স্কোরকার্ড</span>
                 <span id="sb-current-striker-badge" style="background:rgba(231,76,60,0.3); padding:2px 12px; border-radius:12px; color:#fff;">🔴 বর্তমান স্ট্রাইক: পজিশন #১</span>
             </div>
             <div class="sb-main">
@@ -1405,7 +1794,7 @@
                             <img id="sb-pA2" src="">
                         </div>
                         <div>
-                            <div class="sb-team-name" id="sb-nameA">ঈগলস</div>
+                            <div class="sb-team-name" id="sb-nameA">দল ১</div>
                             <small style="color:#94a3b8; margin-left:14px;" id="sb-strikeA">অপেক্ষমান</small>
                         </div>
                     </div>
@@ -1427,7 +1816,7 @@
                             <img id="sb-pB2" src="">
                         </div>
                         <div>
-                            <div class="sb-team-name" id="sb-nameB">টাইটানস</div>
+                            <div class="sb-team-name" id="sb-nameB">দল ২</div>
                             <small style="color:#94a3b8; margin-left:14px;" id="sb-strikeB">অপেক্ষমান</small>
                         </div>
                     </div>
@@ -1468,9 +1857,27 @@
         </div>
 
         <!-- 1. Match Setup & Dual Live Links (YouTube + Facebook) -->
-        <h2>🔴 ১ম/চলমান ম্যাচ সেটআপ, স্ট্রাইক ক্রম ও লাইভ লিংক</h2>
+        <h2>🔴 ১ম/চলমান ম্যাচ সেটআপ ও নিয়ন্ত্রণ</h2>
         <div class="admin-box" style="border: 2px solid #e74c3c;">
+            <p style="margin-top:0; font-size:0.92rem; color:#475569;">* এখনো কোনো খেলা শুরু না হলে টিম ১ ও টিম ২-এ <strong>"-- এখনো নির্ধারিত নয় (খেলা বন্ধ/অপেক্ষমাণ) --"</strong> রেখে সেভ করুন।</p>
             <div class="form-grid">
+                <div>
+                    <label>ম্যাচের ধরন / পর্ব (Round Type):</label>
+                    <select id="match-round-type">
+                        <option value="robin">🔄 রবিন রাউন্ড ম্যাচ (মূল পয়েন্ট টেবিলে যুক্ত হবে)</option>
+                        <option value="sf1">🥇 ১ম সেমিফাইনাল (নকআউট উইন্ডোতে যুক্ত হবে)</option>
+                        <option value="sf2">🥈 ২য় সেমিফাইনাল (নকআউট উইন্ডোতে যুক্ত হবে)</option>
+                        <option value="final">👑 গ্র্যান্ড ফাইনাল (নকআউট উইন্ডোতে যুক্ত হবে)</option>
+                    </select>
+                </div>
+                <div>
+                    <label>ম্যাচ স্ট্যাটাস:</label>
+                    <select id="match-status">
+                        <option value="none">⏸️ খেলা বন্ধ / এখনো শুরু হয়নি</option>
+                        <option value="soon">⏳ সূচি প্রকাশিত (শীঘ্রই শুরু হবে)</option>
+                        <option value="live">🔴 খেলা শুরু হয়েছে (লাইভ চালু)</option>
+                    </select>
+                </div>
                 <div>
                     <label>টিম ১:</label>
                     <select id="match-teamA" onchange="syncMatchTeams()"></select>
@@ -1482,7 +1889,7 @@
             </div>
 
             <!-- 4-Player Position Setup -->
-            <div style="background:#fff; padding:16px; border-radius:14px; border:1.5px solid #cbd5e1; margin-bottom:18px;">
+            <div id="admin-rotation-setup-box" style="background:#fff; padding:16px; border-radius:14px; border:1.5px solid #cbd5e1; margin-bottom:18px;">
                 <label style="color:var(--primary); margin-bottom:10px;">🎯 ৪ জন খেলোয়াড়ের হিট/স্ট্রাইক ক্রম নির্ধারণ করুন (১ → ২ → ৩ → ৪ অটো ঘুরবে):</label>
                 <div class="form-grid" style="margin-bottom:0;">
                     <div>
@@ -1505,16 +1912,9 @@
             </div>
 
             <div class="form-grid">
-                <div>
-                    <label>খেলার সময়:</label>
-                    <input type="text" id="match-time-input" value="সময়: সন্ধ্যা ৭:০০ ঘটিকা">
-                </div>
-                <div>
-                    <label>ম্যাচ স্ট্যাটাস:</label>
-                    <select id="match-status">
-                        <option value="soon">⏳ খুব শীঘ্রই খেলা শুরু হবে</option>
-                        <option value="live">🔴 খেলা শুরু হয়েছে (লাইভ চালু)</option>
-                    </select>
+                <div style="grid-column: span 2;">
+                    <label>খেলার তারিখ ও সময় (যখন খেলা দেবেন):</label>
+                    <input type="text" id="match-time-input" placeholder="যেমন: আজ সন্ধ্যা ৭:০০ ঘটিকা">
                 </div>
                 <div>
                     <label>▶️ YouTube লাইভ লিংক (ঐচ্ছিক):</label>
@@ -1527,15 +1927,15 @@
             </div>
 
             <div style="display:flex; gap:12px; flex-wrap:wrap;">
-                <button class="action-btn" style="background: #e74c3c; flex:2;" onclick="startOrUpdateLiveSetup()">📡 মূল ম্যাচ ও লাইভ লিংক সেভ করুন</button>
-                <button class="action-btn" style="background: #475569; flex:1;" onclick="resetCurrentMatch()">🔄 নতুন ম্যাচ রিসেট (০-০)</button>
+                <button class="action-btn" style="background: #e74c3c; flex:2;" onclick="startOrUpdateLiveSetup()">📡 মূল ম্যাচ ও স্ট্যাটাস সেভ করুন</button>
+                <button class="action-btn" style="background: #475569; flex:1;" onclick="resetCurrentMatch()">🔄 ম্যাচ রিসেট / বন্ধ করুন</button>
             </div>
         </div>
 
         <!-- 1B. Add Additional Today's Matches (Multi-Match Schedule) -->
         <h2>📅 আজকের আরও খেলার শিডিউল যোগ করুন (একাধিক খেলা)</h2>
         <div class="admin-box" style="border: 2px solid #0284c7; background: #f0f9ff;">
-            <p style="margin-top:0; font-size:0.92rem; color:#334155;">* আজকে ১টির বেশি খেলা থাকলে নিচ থেকে দল ও সময় দিয়ে যোগ করুন—ভিজিটর পেজের <strong>"আজকের খেলা"</strong> ব্যানারের নিচে স্বয়ংক্রিয়ভাবে নতুন কার্ড তৈরি হয়ে যাবে।</p>
+            <p style="margin-top:0; font-size:0.92rem; color:#334155;">* ১টির বেশি খেলা থাকলে নিচ থেকে দল ও সময় দিয়ে যোগ করুন—ভিজিটর পেজে স্বয়ংক্রিয়ভাবে নতুন কার্ড তৈরি হবে।</p>
             <div class="form-grid">
                 <div>
                     <label>১ম দল:</label>
@@ -1546,11 +1946,11 @@
                     <select id="extra-match-teamB"></select>
                 </div>
                 <div style="grid-column: span 2;">
-                    <label>খেলার সময়:</label>
-                    <input type="text" id="extra-match-time" value="সময়: রাত ৯:০০ ঘটিকা" placeholder="যেমন: সময়: রাত ৯:০০ ঘটিকা">
+                    <label>খেলার তারিখ ও সময়:</label>
+                    <input type="text" id="extra-match-time" placeholder="যেমন: রাত ৯:০০ ঘটিকা">
                 </div>
             </div>
-            <button class="action-btn" style="background: #0284c7;" onclick="addExtraTodayMatch()">➕ আজকের শিডিউলে আরও একটি খেলা যোগ করুন</button>
+            <button class="action-btn" style="background: #0284c7;" onclick="addExtraTodayMatch()">➕ শিডিউলে আরও একটি খেলা যোগ করুন</button>
 
             <div id="admin-extra-matches-list" style="margin-top: 14px;"></div>
         </div>
@@ -1562,12 +1962,12 @@
 
             <div style="background:#1e293b; color:#fff; padding:14px 18px; border-radius:12px; margin-bottom:18px;">
                 <div style="display:flex; justify-content:space-between; font-weight:800; font-size:1.15rem; margin-bottom:8px;">
-                    <span><span id="admin-live-nameA">ঈগলস</span>: <span style="color:var(--accent);" id="admin-live-scoreA">0</span> / 29</span>
+                    <span><span id="admin-live-nameA">টিম ১</span>: <span style="color:var(--accent);" id="admin-live-scoreA">0</span> / 29</span>
                     <span>বোর্ড #<span style="color:#38bdf8;" id="admin-hit-count">1</span></span>
-                    <span><span id="admin-live-nameB">টাইটানস</span>: <span style="color:var(--accent);" id="admin-live-scoreB">0</span> / 29</span>
+                    <span><span id="admin-live-nameB">টিম ২</span>: <span style="color:var(--accent);" id="admin-live-scoreB">0</span> / 29</span>
                 </div>
                 <div style="background:rgba(231, 76, 60, 0.25); border:1px solid #ff4d4d; padding:8px 12px; border-radius:8px; text-align:center; font-weight:700; color:#fca5a5;" id="admin-auto-striker-info">
-                    🔴 এই বোর্ডে হিট/স্ট্রাইক করছেন: পজিশন #১
+                    🔴 এই বোর্ডে হিট/স্ট্রাইক করছেন: এখনো দল নির্ধারিত হয়নি
                 </div>
             </div>
 
@@ -1602,30 +2002,29 @@
 
             <button class="action-btn" id="btn-submit-hit" style="background: var(--primary);" onclick="recordHitScore()">✅ বোর্ড স্কোর যোগ করুন (পরবর্তী হিটে অটো চলে যাবে)</button>
 
-            <!-- Instant Two-Team Result Summary & Direct Publish to Points Table -->
+            <!-- Instant Two-Team Result Summary & Direct Publish -->
             <div class="admin-live-result-summary">
-                <div style="font-size:0.9rem; font-weight:700; color:#475569; text-align:center; margin-bottom:6px;">📋 বর্তমান ম্যাচের ফলাফল সারসংক্ষেপ (২৯-ভিত্তিক NRR হিসাবসহ):</div>
+                <div style="font-size:0.9rem; font-weight:700; color:#475569; text-align:center; margin-bottom:6px;">📋 বর্তমান ম্যাচের ফলাফল সারসংক্ষেপ:</div>
                 <div class="admin-result-scores-row">
-                    <span><span id="res-sum-teamA">ঈগলস</span>: <strong style="color:var(--primary); font-size:1.3rem;" id="res-sum-scoreA">0</strong> পয়েন্ট</span>
+                    <span><span id="res-sum-teamA">টিম ১</span>: <strong style="color:var(--primary); font-size:1.3rem;" id="res-sum-scoreA">0</strong> পয়েন্ট</span>
                     <span style="color:#94a3b8;">VS</span>
-                    <span><span id="res-sum-teamB">টাইটানস</span>: <strong style="color:var(--primary); font-size:1.3rem;" id="res-sum-scoreB">0</strong> পয়েন্ট</span>
+                    <span><span id="res-sum-teamB">টিম ২</span>: <strong style="color:var(--primary); font-size:1.3rem;" id="res-sum-scoreB">0</strong> পয়েন্ট</span>
                 </div>
-                <div class="admin-result-leader-tag" id="res-sum-status-text">⏳ খেলা চলমান — এখনো দুই দলের পয়েন্ট সমান (০ - ০)</div>
-                <button class="action-btn" id="btn-force-finish" style="background: var(--succ); margin-top: 12px;" onclick="manualPublishToPointsTable()">🏆 বর্তমান স্কোরে ম্যাচ সমাপ্ত করে পয়েন্ট টেবিলে পাঠান</button>
+                <div class="admin-result-leader-tag" id="res-sum-status-text">⏳ খেলা এখনো শুরু হয়নি</div>
+                <button class="action-btn" id="btn-force-finish" style="background: var(--succ); margin-top: 12px;" onclick="manualPublishToPointsTable()">🏆 বর্তমান স্কোরে ম্যাচ সমাপ্ত করে ফলাফল প্রকাশ করুন</button>
             </div>
         </div>
 
         <!-- 3. Robin Round -> Semi-Final & Final Stage Control -->
-        <h2>🏆 টুর্নামেন্ট স্টেজ: সেমিফাইনাল ও ফাইনাল কন্ট্রোল</h2>
+        <h2>🏆 নকআউট উইন্ডো কন্ট্রোল (১ম সেমি, ২য় সেমি ও গ্র্যান্ড ফাইনাল)</h2>
         <div class="admin-box" style="border: 2px solid #9333ea; background: #faf5ff;">
-            <p style="margin-top:0; font-size:0.92rem; color:#4c1d95;">* রবিন রাউন্ডের সব ম্যাচ শেষ হলে সিস্টেম স্বয়ংক্রিয়ভাবে পয়েন্ট টেবিলের শীর্ষ ৪ দল নিয়ে সেমিফাইনাল সেট করে দেয়। এছাড়া আপনি নিচ থেকে যেকোনো সময় <strong>সেমিফাইনাল বা ফাইনাল</strong> সেট করলে ভিজিটর পেজে চলে আসবে এবং ৩য় পপআপেও দেখাবে।</p>
+            <p style="margin-top:0; font-size:0.92rem; color:#4c1d95;">* রবিন রাউন্ড পয়েন্ট টেবিল আলাদা থাকবে এবং নিচে <strong>সেমিফাইনাল ও ফাইনাল উইন্ডো</strong> চালু করলে সেখানে ১ম সেমি, ২য় সেমি ও গ্র্যান্ড ফাইনাল দেখাবে। সেমিফাইনাল শেষ হলে বিজয়ী দল অটো ফাইনালে চলে যাবে।</p>
             <div class="form-grid">
                 <div>
-                    <label>বর্তমান টুর্নামেন্ট স্টেজ:</label>
+                    <label>নকআউট উইন্ডো প্রদর্শন:</label>
                     <select id="ko-stage-select">
-                        <option value="robin">🔄 রবিন রাউন্ড চলমান</option>
-                        <option value="semifinal">🔥 সেমিফাইনাল পর্ব</option>
-                        <option value="final">👑 গ্র্যান্ড ফাইনাল পর্ব</option>
+                        <option value="robin">🔄 বন্ধ রাখুন (শুধু রবিন রাউন্ড দেখাবে)</option>
+                        <option value="knockout">🔥 চালু করুন (সেমিফাইনাল ও ফাইনাল উইন্ডো দেখাবে)</option>
                     </select>
                 </div>
                 <div style="display:flex; align-items:flex-end;">
@@ -1644,7 +2043,7 @@
                         <select id="sf1-teamB"></select>
                     </div>
                     <div style="grid-column: span 2;">
-                        <input type="text" id="sf1-time" value="সন্ধ্যা ৭:০০ ঘটিকা" placeholder="১ম সেমিফাইনালের সময়">
+                        <input type="text" id="sf1-time" placeholder="১ম সেমিফাইনালের তারিখ ও সময়">
                     </div>
                 </div>
             </div>
@@ -1660,14 +2059,14 @@
                         <select id="sf2-teamB"></select>
                     </div>
                     <div style="grid-column: span 2;">
-                        <input type="text" id="sf2-time" value="রাত ৮:৩০ ঘটিকা" placeholder="২য় সেমিফাইনালের সময়">
+                        <input type="text" id="sf2-time" placeholder="২য় সেমিফাইনালের তারিখ ও সময়">
                     </div>
                 </div>
             </div>
 
             <!-- Grand Final -->
             <div style="background:#fff; padding:12px; border-radius:12px; border:1px solid #f59e0b; margin-bottom:14px;">
-                <label style="color:#b45309;">👑 গ্র্যান্ড ফাইনাল:</label>
+                <label style="color:#b45309;">👑 গ্র্যান্ড ফাইনাল (১ম ও ২য় সেমি বিজয়ী অটো বসবে বা এখান থেকেও সেট করতে পারবেন):</label>
                 <div class="form-grid" style="margin-bottom:0;">
                     <div>
                         <select id="final-teamA"></select>
@@ -1676,7 +2075,7 @@
                         <select id="final-teamB"></select>
                     </div>
                     <div style="grid-column: span 2;">
-                        <input type="text" id="final-time" value="রাত ৯:৩০ ঘটিকা" placeholder="ফাইনাল খেলার সময়">
+                        <input type="text" id="final-time" placeholder="ফাইনাল খেলার তারিখ ও সময়">
                     </div>
                 </div>
             </div>
@@ -1691,8 +2090,18 @@
             <div id="admin-completed-matches-manage" style="margin-bottom:16px;"></div>
 
             <details style="background:#fff; padding:12px; border-radius:12px; border:1px solid #cbd5e1;">
-                <summary style="font-weight:700; color:var(--primary); cursor:pointer;">➕ প্রয়োজনে ম্যানুয়ালি পুরনো ম্যাচ ও লিংক যোগ করুন (ঐচ্ছিক)</summary>
+                <summary style="font-weight:700; color:var(--primary); cursor:pointer;">➕ প্রয়োজনে ম্যানুয়ালি ম্যাচ ও লিংক যোগ করুন (ঐচ্ছিক)</summary>
                 <div class="form-grid" style="margin-top:14px;">
+                    <div>
+                        <label>ম্যাচের ধরন:</label>
+                        <select id="archive-round-type">
+                            <option value="robin">রবিন রাউন্ড</option>
+                            <option value="sf1">১ম সেমিফাইনাল</option>
+                            <option value="sf2">২য় সেমিফাইনাল</option>
+                            <option value="final">গ্র্যান্ড ফাইনাল</option>
+                        </select>
+                    </div>
+                    <div></div>
                     <div>
                         <label>১ম দল:</label>
                         <select id="archive-teamA"></select>
@@ -1857,7 +2266,6 @@
         return { formattedDate, dayName };
     }
 
-    // Real-time Visitor Tracking via Firebase
     function trackVisitorEntryCloud() {
         const todayKey = getTodayDateKey();
         const nowTime = new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' });
@@ -1877,7 +2285,6 @@
             db.ref(`analytics/daily/${todayKey}/lastVisit`).set(nowTime);
         }
 
-        // Presence (Live Viewers)
         const myPresenceRef = db.ref(`presence/${sessionTabId}`);
         myPresenceRef.set(firebase.database.ServerValue.TIMESTAMP);
         myPresenceRef.onDisconnect().remove();
@@ -1952,32 +2359,28 @@
             { name: "নিনজা", p1Name: "আসিফ", p2Name: "নাহিদ", p1: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=200&q=80", p2: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=200&q=80", played: 0, won: 0, lost: 0, points: 0, netMargin: 0 }
         ],
         currentMatch: { 
-            teamA: "ঈগলস", 
-            teamB: "টাইটানস", 
-            time: "সময়: সন্ধ্যা ৭:০০ ঘটিকা", 
-            status: "soon",
+            roundType: "robin",
+            teamA: "", 
+            teamB: "", 
+            time: "", 
+            status: "none",
             ytUrl: "",
             fbUrl: "",
             scoreA: 0,
             scoreB: 0,
-            rotationOrder: [
-                { pos: 1, teamSide: 'A', playerName: "রাফি" },
-                { pos: 2, teamSide: 'B', playerName: "তানভীর" },
-                { pos: 3, teamSide: 'A', playerName: "সিয়াম" },
-                { pos: 4, teamSide: 'B', playerName: "সাকিব" }
-            ],
+            rotationOrder: [],
             currentTurnIdx: 0,
             hits: [],
             isSettled: false,
             winnerName: "",
-            commentary: "খেলা শুরু হওয়ার অপেক্ষায়! প্রতি বোর্ড শেষে স্কোর ও স্ট্রাইকিং ক্রম আপডেট হবে।"
+            commentary: "খেলা শুরু হওয়ার অপেক্ষায়!"
         },
         extraTodayMatches: [],
         knockoutStage: {
             stage: "robin",
-            sf1: { teamA: "ঈগলস", teamB: "রয়্যালস", time: "সন্ধ্যা ৭:০০ ঘটিকা" },
-            sf2: { teamA: "টাইটানস", teamB: "ভাইকিংস", time: "রাত ৮:৩০ ঘটিকা" },
-            final: { teamA: "ঈগলস", teamB: "টাইটানস", time: "রাত ৯:৩০ ঘটিকা" }
+            sf1: { teamA: "", teamB: "", time: "", scoreA: null, scoreB: null, winner: "" },
+            sf2: { teamA: "", teamB: "", time: "", scoreA: null, scoreB: null, winner: "" },
+            final: { teamA: "", teamB: "", time: "", scoreA: null, scoreB: null, winner: "" }
         },
         completedMatches: [],
         followers: [],
@@ -1992,7 +2395,6 @@
         currentUser: JSON.parse(localStorage.getItem('dera_current_user') || 'null')
     };
 
-    // Push updated state to Firebase Cloud so everyone syncs immediately
     function syncStateToCloud() {
         const payload = {
             teams: state.teams || [],
@@ -2009,7 +2411,6 @@
         db.ref('tournamentData').set(payload);
     }
 
-    // Broadcast instant push notification + sound/vibration to all registered devices
     function broadcastPushNotification(message) {
         state.latestAlert = {
             id: Date.now(),
@@ -2042,7 +2443,6 @@
 
         playNotificationTone();
 
-        // Only registered followers receive mobile system push alerts
         if (state.currentUser && "Notification" in window && Notification.permission === "granted") {
             new Notification("🏆 ডেরা ক্যারাম টুর্নামেন্ট ২০২৬", {
                 body: message,
@@ -2064,17 +2464,22 @@
             ...defaultState.currentMatch,
             ...(cloudData.currentMatch || {}),
             hits: (cloudData.currentMatch && cloudData.currentMatch.hits) ? cloudData.currentMatch.hits : [],
-            rotationOrder: (cloudData.currentMatch && cloudData.currentMatch.rotationOrder) ? cloudData.currentMatch.rotationOrder : defaultState.currentMatch.rotationOrder
+            rotationOrder: (cloudData.currentMatch && cloudData.currentMatch.rotationOrder) ? cloudData.currentMatch.rotationOrder : []
         };
         state.extraTodayMatches = cloudData.extraTodayMatches || [];
-        state.knockoutStage = cloudData.knockoutStage || defaultState.knockoutStage;
+        const ck = cloudData.knockoutStage || {};
+        state.knockoutStage = {
+            stage: ck.stage || "robin",
+            sf1: { teamA: "", teamB: "", time: "", scoreA: null, scoreB: null, winner: "", ...(ck.sf1 || {}) },
+            sf2: { teamA: "", teamB: "", time: "", scoreA: null, scoreB: null, winner: "", ...(ck.sf2 || {}) },
+            final: { teamA: "", teamB: "", time: "", scoreA: null, scoreB: null, winner: "", ...(ck.final || {}) }
+        };
         state.completedMatches = cloudData.completedMatches || [];
         state.followers = cloudData.followers || [];
         state.notices = cloudData.notices || [];
         state.posts = cloudData.posts || [];
         if (cloudData.adminPass) adminPassword = cloudData.adminPass;
 
-        // Check if a new push alert arrived from Admin/Cloud
         if (cloudData.latestAlert && cloudData.latestAlert.id) {
             if (lastKnownNotiId === null) {
                 lastKnownNotiId = cloudData.latestAlert.id;
@@ -2091,11 +2496,11 @@
         checkVisitorLogin();
     });
 
-    // Helper: Cap score at 29 for NRR & margin calculations while preserving actual display score
     function capScoreAt29(score) {
         return Math.min(29, Math.max(0, Number(score) || 0));
     }
 
+    // Robin Round Points Table calculates ONLY from Robin Round matches (preserves table permanently)
     function recalculateAllTeamsFromCompletedMatches() {
         state.teams.forEach(t => {
             t.played = 0;
@@ -2106,6 +2511,9 @@
         });
 
         state.completedMatches.forEach(m => {
+            const rType = m.roundType || "robin";
+            if (rType !== "robin") return; // Exclude Semi-Final & Final from Robin Round table
+
             const cappedA = capScoreAt29(m.scoreA);
             const cappedB = capScoreAt29(m.scoreB);
             const teamAObj = state.teams.find(t => t.name === m.teamA);
@@ -2137,8 +2545,9 @@
     function checkAndTriggerAutoRobinRoundCompletion() {
         const n = state.teams.length;
         if (n < 4) return;
+        const robinMatchesCount = state.completedMatches.filter(m => (m.roundType || "robin") === "robin").length;
         const requiredRobinMatches = (n * (n - 1)) / 2;
-        if (state.completedMatches.length >= requiredRobinMatches && state.knockoutStage.stage === "robin") {
+        if (robinMatchesCount >= requiredRobinMatches && state.knockoutStage.stage === "robin") {
             autoGenerateSemifinalsFromTable(true);
         }
     }
@@ -2157,17 +2566,32 @@
             return;
         }
 
-        state.knockoutStage.stage = "semifinal";
+        state.knockoutStage.stage = "knockout";
         state.knockoutStage.sf1 = {
             teamA: sorted[0].name,
             teamB: sorted[3].name,
-            time: state.knockoutStage.sf1.time || "সন্ধ্যা ৭:০০ ঘটিকা"
+            time: state.knockoutStage.sf1.time || "",
+            scoreA: null,
+            scoreB: null,
+            winner: ""
         };
         state.knockoutStage.sf2 = {
             teamA: sorted[1].name,
             teamB: sorted[2].name,
-            time: state.knockoutStage.sf2.time || "রাত ৮:৩০ ঘটিকা"
+            time: state.knockoutStage.sf2.time || "",
+            scoreA: null,
+            scoreB: null,
+            winner: ""
         };
+        state.knockoutStage.final = {
+            teamA: "",
+            teamB: "",
+            time: state.knockoutStage.final.time || "",
+            scoreA: null,
+            scoreB: null,
+            winner: ""
+        };
+
         broadcastPushNotification(`🔥 রবিন রাউন্ড শেষ! সেমিফাইনাল লাইনআপ: ১ম সেমি (${sorted[0].name} vs ${sorted[3].name}), ২য় সেমি (${sorted[1].name} vs ${sorted[2].name})`);
         if (!isSilent) {
             alert(`✅ রবিন রাউন্ডের পয়েন্ট টেবিল অনুযায়ী সেমিফাইনাল সেট হয়েছে!\n১ম সেমিফাইনাল: ${sorted[0].name} vs ${sorted[3].name}\n২য় সেমিফাইনাল: ${sorted[1].name} vs ${sorted[2].name}`);
@@ -2175,39 +2599,73 @@
     }
 
     function saveKnockoutStageSettings() {
-        state.knockoutStage = {
-            stage: document.getElementById('ko-stage-select').value,
-            sf1: {
-                teamA: document.getElementById('sf1-teamA').value,
-                teamB: document.getElementById('sf1-teamB').value,
-                time: document.getElementById('sf1-time').value.trim() || "সন্ধ্যা ৭:০০ ঘটিকা"
-            },
-            sf2: {
-                teamA: document.getElementById('sf2-teamA').value,
-                teamB: document.getElementById('sf2-teamB').value,
-                time: document.getElementById('sf2-time').value.trim() || "রাত ৮:৩০ ঘটিকা"
-            },
-            final: {
-                teamA: document.getElementById('final-teamA').value,
-                teamB: document.getElementById('final-teamB').value,
-                time: document.getElementById('final-time').value.trim() || "রাত ৯:৩০ ঘটিকা"
-            }
-        };
-        const stageLabel = state.knockoutStage.stage === 'final'
-            ? `👑 গ্র্যান্ড ফাইনাল: ${state.knockoutStage.final.teamA} বনাম ${state.knockoutStage.final.teamB} (${state.knockoutStage.final.time})`
-            : (state.knockoutStage.stage === 'semifinal'
-                ? `🔥 সেমিফাইনাল সূচি প্রকাশিত: ${state.knockoutStage.sf1.teamA} vs ${state.knockoutStage.sf1.teamB} এবং ${state.knockoutStage.sf2.teamA} vs ${state.knockoutStage.sf2.teamB}`
-                : '🔄 রবিন রাউন্ড আপডেট করা হয়েছে');
-        broadcastPushNotification(stageLabel);
-        alert("✅ সেমিফাইনাল ও ফাইনালের তথ্য সংরক্ষিত ও প্রকাশিত হয়েছে!");
+        const stageVal = document.getElementById('ko-stage-select').value;
+        const sf1A = document.getElementById('sf1-teamA').value;
+        const sf1B = document.getElementById('sf1-teamB').value;
+        const sf2A = document.getElementById('sf2-teamA').value;
+        const sf2B = document.getElementById('sf2-teamB').value;
+        const finA = document.getElementById('final-teamA').value;
+        const finB = document.getElementById('final-teamB').value;
+
+        state.knockoutStage.stage = stageVal;
+        state.knockoutStage.sf1.teamA = sf1A;
+        state.knockoutStage.sf1.teamB = sf1B;
+        state.knockoutStage.sf1.time = document.getElementById('sf1-time').value.trim();
+
+        state.knockoutStage.sf2.teamA = sf2A;
+        state.knockoutStage.sf2.teamB = sf2B;
+        state.knockoutStage.sf2.time = document.getElementById('sf2-time').value.trim();
+
+        state.knockoutStage.final.teamA = finA;
+        state.knockoutStage.final.teamB = finB;
+        state.knockoutStage.final.time = document.getElementById('final-time').value.trim();
+
+        if (stageVal === 'knockout') {
+            broadcastPushNotification(`🔥 নকআউট উইন্ডো আপডেট: সেমিফাইনাল ও ফাইনাল সূচি প্রকাশিত হয়েছে!`);
+        } else {
+            syncStateToCloud();
+        }
+        alert("✅ নকআউট উইন্ডোর তথ্য সংরক্ষিত হয়েছে!");
     }
 
-    // Extra Today's Matches Management
+    function applyKnockoutMatchResult(roundType, teamA, teamB, scoreA, scoreB) {
+        const winner = scoreA > scoreB ? teamA : teamB;
+        state.knockoutStage.stage = "knockout";
+
+        if (roundType === "sf1") {
+            state.knockoutStage.sf1.teamA = teamA;
+            state.knockoutStage.sf1.teamB = teamB;
+            state.knockoutStage.sf1.scoreA = scoreA;
+            state.knockoutStage.sf1.scoreB = scoreB;
+            state.knockoutStage.sf1.winner = winner;
+            // Automatically advance winner to Final Slot A
+            state.knockoutStage.final.teamA = winner;
+        } else if (roundType === "sf2") {
+            state.knockoutStage.sf2.teamA = teamA;
+            state.knockoutStage.sf2.teamB = teamB;
+            state.knockoutStage.sf2.scoreA = scoreA;
+            state.knockoutStage.sf2.scoreB = scoreB;
+            state.knockoutStage.sf2.winner = winner;
+            // Automatically advance winner to Final Slot B
+            state.knockoutStage.final.teamB = winner;
+        } else if (roundType === "final") {
+            state.knockoutStage.final.teamA = teamA;
+            state.knockoutStage.final.teamB = teamB;
+            state.knockoutStage.final.scoreA = scoreA;
+            state.knockoutStage.final.scoreB = scoreB;
+            state.knockoutStage.final.winner = winner;
+        }
+    }
+
     function addExtraTodayMatch() {
         const teamA = document.getElementById('extra-match-teamA').value;
         const teamB = document.getElementById('extra-match-teamB').value;
-        const time = document.getElementById('extra-match-time').value.trim() || "সময়: রাত ৯:০০ ঘটিকা";
+        const time = document.getElementById('extra-match-time').value.trim();
 
+        if (!teamA || !teamB) {
+            alert("অনুগ্রহ করে দুটি দল নির্বাচন করুন!");
+            return;
+        }
         if (teamA === teamB) {
             alert("একই দল নির্বাচন করা যাবে না!");
             return;
@@ -2219,8 +2677,8 @@
             teamB,
             time
         });
-        broadcastPushNotification(`📅 আজকের নতুন ম্যাচ শিডিউল: ${teamA} বনাম ${teamB} (${time})`);
-        alert(`✅ আজকের তালিকায় "${teamA} বনাম ${teamB}" (${time}) যুক্ত হয়েছে!`);
+        broadcastPushNotification(`📅 নতুন ম্যাচ শিডিউল: ${teamA} বনাম ${teamB} ${time ? '(' + time + ')' : ''}`);
+        alert(`✅ শিডিউলে "${teamA} বনাম ${teamB}" যুক্ত হয়েছে!`);
     }
 
     function deleteExtraTodayMatch(id) {
@@ -2256,6 +2714,13 @@
         state.extraTodayMatches = state.extraTodayMatches.filter(m => m.id !== id);
         broadcastPushNotification(`🔴 লাইভ শুরু: ${target.teamA} বনাম ${target.teamB}! এখনই লাইভ স্কোর দেখুন।`);
         alert(`🔴 এখন "${target.teamA} বনাম ${target.teamB}" মূল লাইভ ম্যাচ হিসেবে চালু হয়েছে!`);
+    }
+
+    function getRoundLabelBangla(roundType) {
+        if (roundType === "sf1") return "১ম সেমিফাইনাল";
+        if (roundType === "sf2") return "২য় সেমিফাইনাল";
+        if (roundType === "final") return "গ্র্যান্ড ফাইনাল";
+        return "রবিন রাউন্ড";
     }
 
     function openTeamDetailsModal(teamName) {
@@ -2294,9 +2759,9 @@
                 <span style="color:var(--succ);">জয়: <strong>${team.won}</strong></span>
                 <span style="color:var(--secondary);">পরাজয়: <strong>${team.lost}</strong></span>
                 <span style="color:#d97706;">পয়েন্ট: <strong>${team.points}</strong></span>
-                <span style="color:var(--primary);">মোট নেট ব্যবধান: <strong>${netSign}</strong></span>
+                <span style="color:var(--primary);">নেট ব্যবধান: <strong>${netSign}</strong></span>
             </div>
-            <h4 style="margin: 0 0 10px 0; color: var(--primary);">📋 খেলার ইতিহাস ও ফলাফল (২৯-ভিত্তিক ব্যবধান হিসাব):</h4>
+            <h4 style="margin: 0 0 10px 0; color: var(--primary);">📋 খেলার ইতিহাস ও ফলাফল:</h4>
         `;
 
         if (teamMatchesWithNumber.length === 0) {
@@ -2313,9 +2778,7 @@
                 const cappedDiff = myCapped - oppCapped;
 
                 const didWin = m.winner === teamName;
-                const capNote = (myActualScore > 29 || oppActualScore > 29)
-                    ? ` <small style="color:#64748b;">(হিসাবকৃত স্কোর: ${myCapped} - ${oppCapped})</small>`
-                    : '';
+                const stageLabel = getRoundLabelBangla(m.roundType || "robin");
 
                 const statusBadge = didWin
                     ? `<span style="background:#dcfce7; color:#166534; padding:3px 10px; border-radius:20px; font-size:0.82rem; font-weight:800;">✅ জয়ী (+${cappedDiff} পয়েন্ট ব্যবধানে)</span>`
@@ -2324,11 +2787,11 @@
                 return `
                     <div class="history-match-card ${didWin ? 'won' : 'lost'}">
                         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
-                            <span style="background:var(--primary); color:#fff; padding:2px 10px; border-radius:8px; font-size:0.82rem; font-weight:800;">ম্যাচ #${m.matchNumber}</span>
+                            <span style="background:var(--primary); color:#fff; padding:2px 10px; border-radius:8px; font-size:0.82rem; font-weight:800;">ম্যাচ #${m.matchNumber} • ${stageLabel}</span>
                             <span style="font-size:0.82rem; color:#64748b; font-weight:600;">📅 ${m.date || ''} ${m.playedTime ? '• ⏰ ' + m.playedTime : ''}</span>
                         </div>
                         <div style="font-size:1.05rem; font-weight:800; color:#1e293b; margin-bottom:6px;">
-                            ${teamName} (${myActualScore}) <span style="color:#94a3b8;">VS</span> ${opponent} (${oppActualScore})${capNote}
+                            ${teamName} (${myActualScore}) <span style="color:#94a3b8;">VS</span> ${opponent} (${oppActualScore})
                         </div>
                         <div>${statusBadge}</div>
                     </div>
@@ -2447,35 +2910,72 @@
         openStep3KnockoutPopup();
     }
 
-    function buildKnockoutMatchupHtml(badgeText, matchObj) {
-        const tA = state.teams.find(t => t.name === matchObj.teamA) || { name: matchObj.teamA, p1: "", p2: "", p1Name: "", p2Name: "" };
-        const tB = state.teams.find(t => t.name === matchObj.teamB) || { name: matchObj.teamB, p1: "", p2: "", p1Name: "", p2Name: "" };
+    function buildKnockoutMatchupHtml(badgeText, matchObj, isGrandFinal = false, placeholderA = "১ম সেমি বিজয়ী", placeholderB = "২য় সেমি বিজয়ী") {
+        const hasA = Boolean(matchObj && matchObj.teamA);
+        const hasB = Boolean(matchObj && matchObj.teamB);
+        const hasScores = matchObj && matchObj.scoreA !== null && matchObj.scoreA !== undefined && matchObj.scoreB !== null && matchObj.scoreB !== undefined;
+
+        const tA = hasA ? (state.teams.find(t => t.name === matchObj.teamA) || { name: matchObj.teamA, p1: "", p2: "", p1Name: "", p2Name: "" }) : null;
+        const tB = hasB ? (state.teams.find(t => t.name === matchObj.teamB) || { name: matchObj.teamB, p1: "", p2: "", p1Name: "", p2Name: "" }) : null;
+
+        const winA = matchObj && matchObj.winner && matchObj.winner === matchObj.teamA;
+        const winB = matchObj && matchObj.winner && matchObj.winner === matchObj.teamB;
+
+        const teamAHtml = hasA ? `
+            <div class="ko-team-unit ${winA ? 'ko-winner-highlight' : ''}">
+                <div class="ko-avatars">
+                    ${tA.p1 ? `<img src="${tA.p1}" alt="${tA.p1Name}">` : ''}
+                    ${tA.p2 ? `<img src="${tA.p2}" alt="${tA.p2Name}">` : ''}
+                </div>
+                <div class="ko-team-name">${tA.name}</div>
+                <small style="color:#cbd5e1; font-size:0.75rem; display:block;">${tA.p1Name} ও ${tA.p2Name}</small>
+                ${hasScores ? `<div class="ko-score-pill">${matchObj.scoreA}</div>` : ''}
+            </div>
+        ` : `
+            <div class="ko-team-unit" style="opacity:0.75; border-style:dashed;">
+                <div style="font-size:1.5rem; margin-bottom:4px;">⏳</div>
+                <div class="ko-team-name" style="color:#94a3b8; font-size:0.88rem;">${placeholderA}</div>
+            </div>
+        `;
+
+        const teamBHtml = hasB ? `
+            <div class="ko-team-unit ${winB ? 'ko-winner-highlight' : ''}">
+                <div class="ko-avatars">
+                    ${tB.p1 ? `<img src="${tB.p1}" alt="${tB.p1Name}">` : ''}
+                    ${tB.p2 ? `<img src="${tB.p2}" alt="${tB.p2Name}">` : ''}
+                </div>
+                <div class="ko-team-name">${tB.name}</div>
+                <small style="color:#cbd5e1; font-size:0.75rem; display:block;">${tB.p1Name} ও ${tB.p2Name}</small>
+                ${hasScores ? `<div class="ko-score-pill">${matchObj.scoreB}</div>` : ''}
+            </div>
+        ` : `
+            <div class="ko-team-unit" style="opacity:0.75; border-style:dashed;">
+                <div style="font-size:1.5rem; margin-bottom:4px;">⏳</div>
+                <div class="ko-team-name" style="color:#94a3b8; font-size:0.88rem;">${placeholderB}</div>
+            </div>
+        `;
+
+        let footerHtml = `<div class="ko-result-footer">⏳ খেলার ফলাফলের অপেক্ষায়</div>`;
+        if (matchObj && matchObj.winner) {
+            footerHtml = isGrandFinal
+                ? `<div class="ko-result-footer completed">👑 চ্যাম্পিয়ন: ${matchObj.winner} (${matchObj.scoreA} - ${matchObj.scoreB})</div>`
+                : `<div class="ko-result-footer completed">🏆 বিজয়ী: ${matchObj.winner} (${matchObj.scoreA} - ${matchObj.scoreB}) ➔ ফাইনালে উন্নীত</div>`;
+        }
 
         return `
-            <div class="knockout-box-card">
-                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
-                    <span class="knockout-badge-title">${badgeText}</span>
-                    <span style="background:rgba(0,0,0,0.55); color:var(--accent); padding:3px 12px; border-radius:20px; font-size:0.85rem; font-weight:700;">⏰ ${matchObj.time}</span>
-                </div>
-                <div class="knockout-teams-row">
-                    <div class="ko-team-unit">
-                        <div class="ko-avatars">
-                            ${tA.p1 ? `<img src="${tA.p1}" alt="${tA.p1Name}">` : ''}
-                            ${tA.p2 ? `<img src="${tA.p2}" alt="${tA.p2Name}">` : ''}
-                        </div>
-                        <div class="ko-team-name">${tA.name}</div>
-                        <small style="color:#e2e8f0; font-size:0.78rem;">${tA.p1Name} ও ${tA.p2Name}</small>
+            <div class="knockout-box-card ${isGrandFinal ? 'grand-final-card' : ''}">
+                <div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+                        <span class="knockout-badge-title">${badgeText}</span>
+                        ${matchObj && matchObj.time ? `<span style="background:rgba(0,0,0,0.55); color:var(--accent); padding:2px 10px; border-radius:20px; font-size:0.8rem; font-weight:700;">⏰ ${matchObj.time}</span>` : ''}
                     </div>
-                    <div class="ko-vs-circle">VS</div>
-                    <div class="ko-team-unit">
-                        <div class="ko-avatars">
-                            ${tB.p1 ? `<img src="${tB.p1}" alt="${tB.p1Name}">` : ''}
-                            ${tB.p2 ? `<img src="${tB.p2}" alt="${tB.p2Name}">` : ''}
-                        </div>
-                        <div class="ko-team-name">${tB.name}</div>
-                        <small style="color:#e2e8f0; font-size:0.78rem;">${tB.p1Name} ও ${tB.p2Name}</small>
+                    <div class="knockout-teams-row">
+                        ${teamAHtml}
+                        <div class="ko-vs-circle">VS</div>
+                        ${teamBHtml}
                     </div>
                 </div>
+                ${footerHtml}
             </div>
         `;
     }
@@ -2487,17 +2987,13 @@
         const headerEl = document.getElementById('knockout-popup-header-title');
         const bodyEl = document.getElementById('knockout-popup-content');
 
-        if (ko.stage === "semifinal") {
-            headerEl.innerText = "🔥 সেমিফাইনাল লাইনআপ ঘোষণা!";
-            bodyEl.innerHTML =
-                buildKnockoutMatchupHtml("🥇 ১ম সেমিফাইনাল", ko.sf1) +
-                buildKnockoutMatchupHtml("🥈 ২য় সেমিফাইনাল", ko.sf2);
-            document.getElementById('knockout-popup-modal').style.display = 'flex';
-        } else if (ko.stage === "final") {
-            headerEl.innerText = "👑 মেগা গ্র্যান্ড ফাইনাল ঘোষণা!";
-            bodyEl.innerHTML = buildKnockoutMatchupHtml("🏆 গ্র্যান্ড ফাইনাল মহারণ", ko.final);
-            document.getElementById('knockout-popup-modal').style.display = 'flex';
-        }
+        headerEl.innerText = "🏆 নকআউট পর্ব: সেমিফাইনাল ও গ্র্যান্ড ফাইনাল";
+        bodyEl.innerHTML = `<div style="display:flex; flex-direction:column; gap:12px;">` +
+            buildKnockoutMatchupHtml("🥇 ১ম সেমিফাইনাল", ko.sf1, false, "রবিন ১ম দল", "রবিন ৪র্থ দল") +
+            buildKnockoutMatchupHtml("🥈 ২য় সেমিফাইনাল", ko.sf2, false, "রবিন ২য় দল", "রবিন ৩য় দল") +
+            buildKnockoutMatchupHtml("👑 গ্র্যান্ড ফাইনাল", ko.final, true, "১ম সেমি বিজয়ী", "২য় সেমি বিজয়ী") +
+            `</div>`;
+        document.getElementById('knockout-popup-modal').style.display = 'flex';
     }
 
     function closeKnockoutPopup() {
@@ -2645,9 +3141,11 @@
         const btnA = document.getElementById('btn-point-winner-A');
         const btnB = document.getElementById('btn-point-winner-B');
         const m = state.currentMatch;
+        const nameA = m.teamA || "টিম ১";
+        const nameB = m.teamB || "টিম ২";
 
-        btnA.innerText = `${selectedPointWinnerTeam === 'A' ? '✅' : '⬜'} পয়েন্ট পেয়েছে: ${m.teamA}`;
-        btnB.innerText = `${selectedPointWinnerTeam === 'B' ? '✅' : '⬜'} পয়েন্ট পেয়েছে: ${m.teamB}`;
+        btnA.innerText = `${selectedPointWinnerTeam === 'A' ? '✅' : '⬜'} পয়েন্ট পেয়েছে: ${nameA}`;
+        btnB.innerText = `${selectedPointWinnerTeam === 'B' ? '✅' : '⬜'} পয়েন্ট পেয়েছে: ${nameB}`;
 
         btnA.classList.toggle('active-winner', selectedPointWinnerTeam === 'A');
         btnB.classList.toggle('active-winner', selectedPointWinnerTeam === 'B');
@@ -2657,13 +3155,21 @@
         const redStatus = document.getElementById('hit-red-status').value;
         const redBonus = (redStatus === 'yes') ? 5 : 0;
         const total = selectedGutiCount + redBonus;
-        const teamName = selectedPointWinnerTeam === 'A' ? state.currentMatch.teamA : state.currentMatch.teamB;
+        const m = state.currentMatch;
+        const teamName = selectedPointWinnerTeam === 'A' ? (m.teamA || "টিম ১") : (m.teamB || "টিম ২");
 
         document.getElementById('hit-points-preview').innerText = `${teamName} পাবে: গুটি ${selectedGutiCount} + রেড ${redBonus} = ${total} পয়েন্ট`;
     }
 
     function populateRotationDropdowns() {
         const m = state.currentMatch;
+        const rotBox = document.getElementById('admin-rotation-setup-box');
+        if (!m.teamA || !m.teamB) {
+            if (rotBox) rotBox.style.display = 'none';
+            return;
+        }
+        if (rotBox) rotBox.style.display = 'block';
+
         const teamAObj = state.teams.find(t => t.name === m.teamA);
         const teamBObj = state.teams.find(t => t.name === m.teamB);
 
@@ -2676,15 +3182,15 @@
             const optA = `<option value="${teamAObj.p1Name}">${teamAObj.p1Name}</option><option value="${teamAObj.p2Name}">${teamAObj.p2Name}</option>`;
             pos1.innerHTML = optA;
             pos3.innerHTML = optA;
-            pos1.value = m.rotationOrder[0]?.playerName || teamAObj.p1Name;
-            pos3.value = m.rotationOrder[2]?.playerName || teamAObj.p2Name;
+            pos1.value = (m.rotationOrder[0] && m.rotationOrder[0].playerName) || teamAObj.p1Name;
+            pos3.value = (m.rotationOrder[2] && m.rotationOrder[2].playerName) || teamAObj.p2Name;
         }
         if (teamBObj) {
             const optB = `<option value="${teamBObj.p1Name}">${teamBObj.p1Name}</option><option value="${teamBObj.p2Name}">${teamBObj.p2Name}</option>`;
             pos2.innerHTML = optB;
             pos4.innerHTML = optB;
-            pos2.value = m.rotationOrder[1]?.playerName || teamBObj.p1Name;
-            pos4.value = m.rotationOrder[3]?.playerName || teamBObj.p2Name;
+            pos2.value = (m.rotationOrder[1] && m.rotationOrder[1].playerName) || teamBObj.p1Name;
+            pos4.value = (m.rotationOrder[3] && m.rotationOrder[3].playerName) || teamBObj.p2Name;
         }
     }
 
@@ -2694,15 +3200,25 @@
         state.currentMatch.teamA = teamA;
         state.currentMatch.teamB = teamB;
         
-        const teamAObj = state.teams.find(t => t.name === teamA);
-        const teamBObj = state.teams.find(t => t.name === teamB);
-        state.currentMatch.rotationOrder = [
-            { pos: 1, teamSide: 'A', playerName: teamAObj ? teamAObj.p1Name : "খেলোয়াড় ১" },
-            { pos: 2, teamSide: 'B', playerName: teamBObj ? teamBObj.p1Name : "খেলোয়াড় ২" },
-            { pos: 3, teamSide: 'A', playerName: teamAObj ? teamAObj.p2Name : "খেলোয়াড় ৩" },
-            { pos: 4, teamSide: 'B', playerName: teamBObj ? teamBObj.p2Name : "খেলোয়াড় ৪" }
-        ];
-        state.currentMatch.currentTurnIdx = 0;
+        if (!teamA || !teamB) {
+            state.currentMatch.rotationOrder = [];
+            state.currentMatch.status = "none";
+            document.getElementById('match-status').value = "none";
+        } else {
+            const teamAObj = state.teams.find(t => t.name === teamA);
+            const teamBObj = state.teams.find(t => t.name === teamB);
+            state.currentMatch.rotationOrder = [
+                { pos: 1, teamSide: 'A', playerName: teamAObj ? teamAObj.p1Name : "খেলোয়াড় ১" },
+                { pos: 2, teamSide: 'B', playerName: teamBObj ? teamBObj.p1Name : "খেলোয়াড় ২" },
+                { pos: 3, teamSide: 'A', playerName: teamAObj ? teamAObj.p2Name : "খেলোয়াড় ৩" },
+                { pos: 4, teamSide: 'B', playerName: teamBObj ? teamBObj.p2Name : "খেলোয়াড় ৪" }
+            ];
+            state.currentMatch.currentTurnIdx = 0;
+            if (document.getElementById('match-status').value === 'none') {
+                document.getElementById('match-status').value = 'soon';
+                state.currentMatch.status = 'soon';
+            }
+        }
 
         populateRotationDropdowns();
         updatePointWinnerButtonsUI();
@@ -2713,18 +3229,56 @@
     function startOrUpdateLiveSetup() {
         const teamA = document.getElementById('match-teamA').value;
         const teamB = document.getElementById('match-teamB').value;
+        const roundType = document.getElementById('match-round-type').value;
+
+        if (!teamA || !teamB) {
+            state.currentMatch.roundType = roundType;
+            state.currentMatch.teamA = "";
+            state.currentMatch.teamB = "";
+            state.currentMatch.time = "";
+            state.currentMatch.status = "none";
+            state.currentMatch.rotationOrder = [];
+            state.currentMatch.scoreA = 0;
+            state.currentMatch.scoreB = 0;
+            state.currentMatch.hits = [];
+            state.currentMatch.isSettled = false;
+            state.currentMatch.winnerName = "";
+            syncStateToCloud();
+            alert("⏸️ ড্যাশবোর্ডে 'এখনো কোনো খেলা শুরু হয়নি' অবস্থায় রাখা হয়েছে।");
+            return;
+        }
+
         if(teamA === teamB) { alert("একই দল নির্বাচন করা যাবে না!"); return; }
 
         const prevStatus = state.currentMatch.status;
         const newStatus = document.getElementById('match-status').value;
 
+        state.currentMatch.roundType = roundType;
         state.currentMatch.teamA = teamA;
         state.currentMatch.teamB = teamB;
-        state.currentMatch.time = document.getElementById('match-time-input').value;
-        state.currentMatch.status = newStatus;
+        state.currentMatch.time = document.getElementById('match-time-input').value.trim();
+        state.currentMatch.status = (newStatus === 'none') ? 'soon' : newStatus;
         state.currentMatch.ytUrl = document.getElementById('yt-video-url').value.trim();
         state.currentMatch.fbUrl = document.getElementById('fb-video-url').value.trim();
         activeStreamView = "auto";
+
+        // If knockout match, ensure knockout window is visible and teams are synced
+        if (roundType === "sf1") {
+            state.knockoutStage.stage = "knockout";
+            state.knockoutStage.sf1.teamA = teamA;
+            state.knockoutStage.sf1.teamB = teamB;
+            state.knockoutStage.sf1.time = state.currentMatch.time;
+        } else if (roundType === "sf2") {
+            state.knockoutStage.stage = "knockout";
+            state.knockoutStage.sf2.teamA = teamA;
+            state.knockoutStage.sf2.teamB = teamB;
+            state.knockoutStage.sf2.time = state.currentMatch.time;
+        } else if (roundType === "final") {
+            state.knockoutStage.stage = "knockout";
+            state.knockoutStage.final.teamA = teamA;
+            state.knockoutStage.final.teamB = teamB;
+            state.knockoutStage.final.time = state.currentMatch.time;
+        }
 
         state.currentMatch.rotationOrder = [
             { pos: 1, teamSide: 'A', playerName: document.getElementById('pos-1-select').value },
@@ -2733,32 +3287,42 @@
             { pos: 4, teamSide: 'B', playerName: document.getElementById('pos-4-select').value }
         ];
 
-        if (newStatus === 'live' && prevStatus !== 'live') {
-            addNotice(`🔴 লাইভ শুরু: ${teamA} বনাম ${teamB} এর খেলা শুরু হয়েছে!`, false);
-            broadcastPushNotification(`🔴 খেলা শুরু হয়েছে: ${teamA} বনাম ${teamB}! এখনই লাইভ দেখুন।`);
+        const stageTag = getRoundLabelBangla(roundType);
+        if (state.currentMatch.status === 'live' && prevStatus !== 'live') {
+            addNotice(`🔴 লাইভ শুরু (${stageTag}): ${teamA} বনাম ${teamB} এর খেলা শুরু হয়েছে!`, false);
+            broadcastPushNotification(`🔴 খেলা শুরু হয়েছে (${stageTag}): ${teamA} বনাম ${teamB}! এখনই লাইভ দেখুন।`);
         } else {
-            broadcastPushNotification(`📅 ম্যাচ আপডেট: ${teamA} বনাম ${teamB} (${state.currentMatch.time})`);
+            broadcastPushNotification(`📅 খেলার সূচি (${stageTag}): ${teamA} বনাম ${teamB} ${state.currentMatch.time ? '(' + state.currentMatch.time + ')' : ''}`);
         }
 
-        alert("✅ ম্যাচ সেটআপ ও লাইভ লিংক সবার মোবাইলে সিঙ্ক হয়েছে!");
+        alert("✅ ম্যাচ সেটআপ ও স্ট্যাটাস সবার মোবাইলে সিঙ্ক হয়েছে!");
     }
 
     function resetCurrentMatch() {
-        if (!confirm("আপনি কি বর্তমান ম্যাচের হিট ও স্কোর রিসেট করে ০-০ করতে চান?")) return;
+        if (!confirm("আপনি কি বর্তমান ম্যাচ রিসেট করে 'এখনো খেলা শুরু হয়নি' অবস্থায় ফিরিয়ে নিতে চান?")) return;
+        state.currentMatch.teamA = "";
+        state.currentMatch.teamB = "";
+        state.currentMatch.time = "";
+        state.currentMatch.status = "none";
         state.currentMatch.scoreA = 0;
         state.currentMatch.scoreB = 0;
+        state.currentMatch.rotationOrder = [];
         state.currentMatch.currentTurnIdx = 0;
         state.currentMatch.hits = [];
         state.currentMatch.isSettled = false;
         state.currentMatch.winnerName = "";
-        state.currentMatch.commentary = "নতুন ম্যাচ শুরু হয়েছে! ১নং পজিশনের খেলোয়াড় প্রথম হিট করবেন।";
+        state.currentMatch.commentary = "খেলা শুরু হওয়ার অপেক্ষায়!";
         syncStateToCloud();
     }
 
     function recordHitScore() {
         const m = state.currentMatch;
+        if (!m.teamA || !m.teamB) {
+            alert("আগে উপরের সেকশন থেকে দুটি দল নির্বাচন করে ম্যাচ সেট করুন!");
+            return;
+        }
         if (m.isSettled) {
-            alert("এই ম্যাচটি ইতিমধ্যে ২৯ পয়েন্টে নিষ্পত্তি হয়ে গেছে! নতুন ম্যাচ শুরু করতে রিসেট বাটনে ক্লিক করুন।");
+            alert("এই ম্যাচটি ইতিমধ্যে নিষ্পত্তি হয়ে গেছে! নতুন ম্যাচ শুরু করতে রিসেট বাটনে ক্লিক করুন।");
             return;
         }
         if (m.teamA === m.teamB) {
@@ -2807,20 +3371,25 @@
 
     function manualPublishToPointsTable() {
         const m = state.currentMatch;
+        if (!m.teamA || !m.teamB) {
+            alert("আগে দুটি দল নির্বাচন করে ম্যাচ সেট করুন!");
+            return;
+        }
         if (m.isSettled) {
-            alert("ম্যাচটি ইতিমধ্যে পয়েন্ট টেবিলে যুক্ত হয়ে গেছে!");
+            alert("ম্যাচটি ইতিমধ্যে প্রকাশিত হয়ে গেছে!");
             return;
         }
         if (m.scoreA === m.scoreB) {
             alert("দুই দলের পয়েন্ট সমান অবস্থায় ম্যাচ সমাপ্ত করা যাবে না!");
             return;
         }
-        if (confirm(`বর্তমান স্কোর (${m.teamA} ${m.scoreA} - ${m.scoreB} ${m.teamB}) অনুযায়ী ম্যাচ সমাপ্ত করে পয়েন্ট টেবিলে পাঠাবেন?`)) {
+        const stageLabel = getRoundLabelBangla(m.roundType || "robin");
+        if (confirm(`বর্তমান স্কোর (${m.teamA} ${m.scoreA} - ${m.scoreB} ${m.teamB}) অনুযায়ী [${stageLabel}] ম্যাচ সমাপ্ত করে ফলাফল প্রকাশ করবেন?`)) {
             settleMatchAndPushToPointsTable();
         }
     }
 
-    function saveCompletedMatchArchive(teamA, teamB, scoreA, scoreB, ytUrl, fbUrl) {
+    function saveCompletedMatchArchive(teamA, teamB, scoreA, scoreB, ytUrl, fbUrl, roundType = "robin") {
         const winner = scoreA > scoreB ? teamA : teamB;
         const todayFormatted = formatDateBangla(getTodayDateKey()).formattedDate;
         const playedTime = new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' });
@@ -2829,6 +3398,7 @@
         state.completedMatches.unshift({
             id: Date.now(),
             matchNo: nextMatchNumber,
+            roundType,
             teamA,
             teamB,
             scoreA,
@@ -2839,12 +3409,22 @@
             date: todayFormatted,
             playedTime: playedTime
         });
-        checkAndTriggerAutoRobinRoundCompletion();
+
+        if (roundType === "sf1" || roundType === "sf2" || roundType === "final") {
+            applyKnockoutMatchResult(roundType, teamA, teamB, scoreA, scoreB);
+        } else {
+            checkAndTriggerAutoRobinRoundCompletion();
+        }
     }
 
     function addManualCompletedMatch() {
+        const roundType = document.getElementById('archive-round-type').value;
         const teamA = document.getElementById('archive-teamA').value;
         const teamB = document.getElementById('archive-teamB').value;
+        if (!teamA || !teamB) {
+            alert("অনুগ্রহ করে দুটি দল নির্বাচন করুন!");
+            return;
+        }
         if (teamA === teamB) {
             alert("দুটি আলাদা দল নির্বাচন করুন!");
             return;
@@ -2854,11 +3434,12 @@
         const ytUrl = document.getElementById('archive-yt-url').value.trim();
         const fbUrl = document.getElementById('archive-fb-url').value.trim();
 
-        saveCompletedMatchArchive(teamA, teamB, scoreA, scoreB, ytUrl, fbUrl);
+        saveCompletedMatchArchive(teamA, teamB, scoreA, scoreB, ytUrl, fbUrl, roundType);
         document.getElementById('archive-yt-url').value = '';
         document.getElementById('archive-fb-url').value = '';
         const winner = scoreA > scoreB ? teamA : teamB;
-        broadcastPushNotification(`📊 ফলাফল আপডেট: ${teamA} (${scoreA}) VS ${teamB} (${scoreB}) — ${winner} জয়ী!`);
+        const stageLabel = getRoundLabelBangla(roundType);
+        broadcastPushNotification(`📊 ফলাফল আপডেট (${stageLabel}): ${teamA} (${scoreA}) VS ${teamB} (${scoreB}) — ${winner} জয়ী!`);
         alert("✅ খেলার ফলাফল ও ভিডিও লিংক সবার মোবাইলে আপডেট হয়েছে!");
     }
 
@@ -2875,12 +3456,19 @@
         m.isSettled = true;
         m.status = "soon";
         const winnerName = m.scoreA > m.scoreB ? m.teamA : m.teamB;
+        const roundType = m.roundType || "robin";
+        const stageLabel = getRoundLabelBangla(roundType);
+
         m.winnerName = winnerName;
-        m.commentary = `🏆 ম্যাচ সমাপ্ত! ${winnerName} জয়ী হয়েছে (${m.teamA} ${m.scoreA} - ${m.scoreB} ${m.teamB})।`;
+        m.commentary = `🏆 ম্যাচ সমাপ্ত (${stageLabel})! ${winnerName} জয়ী হয়েছে (${m.teamA} ${m.scoreA} - ${m.scoreB} ${m.teamB})।`;
 
-        saveCompletedMatchArchive(m.teamA, m.teamB, m.scoreA, m.scoreB, m.ytUrl, m.fbUrl);
+        saveCompletedMatchArchive(m.teamA, m.teamB, m.scoreA, m.scoreB, m.ytUrl, m.fbUrl, roundType);
 
-        const msg = `🏁 ম্যাচ সমাপ্ত! ${winnerName} জয়ী হয়েছে (${m.teamA} ${m.scoreA} - ${m.scoreB} ${m.teamB})। পয়েন্ট টেবিল আপডেট হয়েছে!`;
+        let extraMsg = roundType === "robin"
+            ? "রবিন রাউন্ড পয়েন্ট টেবিল আপডেট হয়েছে!"
+            : (roundType === "final" ? `👑 ${winnerName} চ্যাম্পিয়ন হয়েছে!` : `${winnerName} গ্র্যান্ড ফাইনালে উন্নীত হয়েছে!`);
+
+        const msg = `🏁 ম্যাচ সমাপ্ত (${stageLabel})! ${winnerName} জয়ী হয়েছে (${m.teamA} ${m.scoreA} - ${m.scoreB} ${m.teamB})। ${extraMsg}`;
         addNotice(msg, false);
         broadcastPushNotification(msg);
     }
@@ -2922,9 +3510,13 @@
 
     function renderLivePanel() {
         const m = state.currentMatch;
+        if (!m.teamA || !m.teamB) return;
+
         const teamAObj = state.teams.find(t => t.name === m.teamA);
         const teamBObj = state.teams.find(t => t.name === m.teamB);
-        const currentStriker = m.rotationOrder[m.currentTurnIdx];
+        const currentStriker = m.rotationOrder[m.currentTurnIdx] || { pos: 1, teamSide: 'A', playerName: '' };
+
+        document.getElementById('sb-match-stage-title').innerText = `🏆 ডেরা ক্যারাম টুর্নামেন্ট ২০২৬ • ${getRoundLabelBangla(m.roundType || 'robin')}`;
 
         const ytEmbed = getYouTubeEmbedUrl(m.ytUrl);
         const fbEmbed = getFacebookEmbedUrl(m.fbUrl);
@@ -3071,8 +3663,8 @@
 
             return `
                 <div class="banner secondary-schedule-banner">
-                    <h2>🔥 আজকের খেলা #${index + 2}</h2>
-                    <div class="match-time">${em.time}</div>
+                    <h2>🔥 পরবর্তী নির্ধারিত খেলা #${index + 2}</h2>
+                    ${em.time ? `<div class="match-time">${em.time}</div>` : ''}
                     <div class="match-up">
                         <div class="team-group">
                             <div class="players-photos">
@@ -3112,7 +3704,7 @@
         if (adminList) {
             adminList.innerHTML = state.extraTodayMatches.map((em, i) => `
                 <div style="display:flex; justify-content:space-between; align-items:center; background:#fff; padding:10px 14px; border-radius:10px; border:1px solid #bae6fd; margin-bottom:8px; gap:8px; flex-wrap:wrap;">
-                    <span style="font-weight:800; color:#0f172a;">#${i + 2}: ${em.teamA} VS ${em.teamB} (${em.time})</span>
+                    <span style="font-weight:800; color:#0f172a;">#${i + 2}: ${em.teamA} VS ${em.teamB} ${em.time ? '(' + em.time + ')' : ''}</span>
                     <div style="display:flex; gap:6px;">
                         <button type="button" onclick="promoteExtraMatchToLive(${em.id})" style="background:#16a34a; color:#fff; border:none; padding:6px 12px; border-radius:8px; cursor:pointer; font-weight:700; font-family:inherit;">🔴 লাইভে নিন</button>
                         <button type="button" onclick="deleteExtraTodayMatch(${em.id})" style="background:#ef4444; color:#fff; border:none; padding:6px 12px; border-radius:8px; cursor:pointer; font-weight:700; font-family:inherit;">🗑️ মুছুন</button>
@@ -3125,28 +3717,24 @@
     function renderKnockoutSection() {
         const ko = state.knockoutStage;
         const sectionEl = document.getElementById('knockout-stage-section');
-        const headingEl = document.getElementById('knockout-section-heading');
         const containerEl = document.getElementById('knockout-cards-container');
         const stageBadgeEl = document.getElementById('round-stage-badge');
 
-        if (!ko || ko.stage === "robin") {
+        const isVisible = ko && (ko.stage === "knockout" || ko.stage === "semifinal" || ko.stage === "final");
+
+        if (!isVisible) {
             sectionEl.style.display = "none";
             if (stageBadgeEl) stageBadgeEl.innerText = "রবিন রাউন্ড চলমান";
             return;
         }
 
         sectionEl.style.display = "block";
-        if (ko.stage === "semifinal") {
-            if (stageBadgeEl) stageBadgeEl.innerText = "রবিন রাউন্ড সম্পন্ন • সেমিফাইনাল চলছে";
-            headingEl.innerText = "🔥 সেমিফাইনাল পর্ব (১ম ও ২য় সেমিফাইনাল)";
-            containerEl.innerHTML =
-                buildKnockoutMatchupHtml("🥇 ১ম সেমিফাইনাল", ko.sf1) +
-                buildKnockoutMatchupHtml("🥈 ২য় সেমিফাইনাল", ko.sf2);
-        } else if (ko.stage === "final") {
-            if (stageBadgeEl) stageBadgeEl.innerText = "গ্র্যান্ড ফাইনাল পর্ব";
-            headingEl.innerText = "👑 গ্র্যান্ড ফাইনাল পর্ব";
-            containerEl.innerHTML = buildKnockoutMatchupHtml("🏆 গ্র্যান্ড ফাইনাল মহারণ", ko.final);
-        }
+        if (stageBadgeEl) stageBadgeEl.innerText = "রবিন রাউন্ড সম্পন্ন";
+
+        containerEl.innerHTML =
+            buildKnockoutMatchupHtml("🥇 ১ম সেমিফাইনাল", ko.sf1, false, "রবিন ১ম দল", "রবিন ৪র্থ দল") +
+            buildKnockoutMatchupHtml("🥈 ২য় সেমিফাইনাল", ko.sf2, false, "রবিন ২য় দল", "রবিন ৩য় দল") +
+            buildKnockoutMatchupHtml("👑 গ্র্যান্ড ফাইনাল", ko.final, true, "১ম সেমি বিজয়ী", "২য় সেমি বিজয়ী");
     }
 
     function renderCompletedMatches() {
@@ -3171,10 +3759,12 @@
                 linksHtml = `<span style="color:#64748b; font-size:0.88rem; font-weight:700;">🎥 ভিডিও লিংক যুক্ত করা হয়নি</span>`;
             }
 
+            const stageTag = getRoundLabelBangla(match.roundType || "robin");
+
             return `
                 <div class="match-archive-card">
                     <div class="match-archive-info">
-                        <div class="match-archive-title">🎯 ${match.teamA} বনাম ${match.teamB}</div>
+                        <div class="match-archive-title">🎯 ${match.teamA} বনাম ${match.teamB} <span style="font-size:0.78rem; background:#e0e7ff; color:#1e1b4b; padding:2px 8px; border-radius:10px; margin-left:6px;">${stageTag}</span></div>
                         <div class="match-archive-result">🏆 ফলাফল: ${match.teamA} ${match.scoreA} - ${match.scoreB} ${match.teamB} (${match.winner} জয়ী)</div>
                         <div style="font-size:0.82rem; color:#64748b; margin-top:6px;">📅 ${match.date} ${match.playedTime ? '• ⏰ ' + match.playedTime : ''}</div>
                     </div>
@@ -3188,7 +3778,7 @@
         if (adminManageEl) {
             adminManageEl.innerHTML = state.completedMatches.map(match => `
                 <div style="display:flex; justify-content:space-between; align-items:center; background:#fff; padding:10px 14px; border-radius:10px; border:1px solid #cbd5e1; margin-bottom:8px; gap:10px; flex-wrap:wrap;">
-                    <span style="font-weight:700; color:#1e293b;">${match.teamA} (${match.scoreA}) VS ${match.teamB} (${match.scoreB})</span>
+                    <span style="font-weight:700; color:#1e293b;">[${getRoundLabelBangla(match.roundType || 'robin')}] ${match.teamA} (${match.scoreA}) VS ${match.teamB} (${match.scoreB})</span>
                     <button type="button" onclick="deleteCompletedMatch(${match.id})" style="background:#ef4444; color:#fff; border:none; padding:6px 12px; border-radius:8px; cursor:pointer; font-weight:700; font-family:inherit;">🗑️ মুছুন</button>
                 </div>
             `).join('');
@@ -3238,74 +3828,101 @@
         }
 
         const m = state.currentMatch;
-        document.getElementById('v-match-time').innerText = m.time;
+        const hasMatchSelected = Boolean(m.teamA && m.teamB && m.status !== "none");
 
-        const teamAObj = state.teams.find(t => t.name === m.teamA);
-        if(teamAObj) {
-            document.getElementById('v-teamA').innerText = teamAObj.name;
-            document.getElementById('v-pA1').src = teamAObj.p1;
-            document.getElementById('v-pA2').src = teamAObj.p2;
-            document.getElementById('v-pA1-name').innerText = teamAObj.p1Name;
-            document.getElementById('v-pA2-name').innerText = teamAObj.p2Name;
-        }
-
-        const teamBObj = state.teams.find(t => t.name === m.teamB);
-        if(teamBObj) {
-            document.getElementById('v-teamB').innerText = teamBObj.name;
-            document.getElementById('v-pB1').src = teamBObj.p1;
-            document.getElementById('v-pB2').src = teamBObj.p2;
-            document.getElementById('v-pB1-name').innerText = teamBObj.p1Name;
-            document.getElementById('v-pB2-name').innerText = teamBObj.p2Name;
-        }
-
+        const standbyBox = document.getElementById('v-standby-match-box');
+        const activeMatchupEl = document.getElementById('v-active-matchup');
+        const matchTimeEl = document.getElementById('v-match-time');
+        const bannerHeadingEl = document.getElementById('v-banner-heading');
         const liveContainer = document.getElementById('live-badge-container');
-        if(m.status === 'live') {
-            liveContainer.innerHTML = `<button class="live-control-btn" onclick="openLiveStream()">🔴 খেলা শুরু হয়েছে (লাইভ স্কোর ও ভিডিও দেখুন)</button>`;
-        } else if (m.isSettled) {
-            liveContainer.innerHTML = `<button class="live-control-btn offline" style="cursor:pointer;" onclick="openLiveStream()">🏆 ম্যাচ সমাপ্ত: ${m.winnerName} জয়ী (স্কোরকার্ড দেখুন)</button>`;
+
+        if (!hasMatchSelected) {
+            bannerHeadingEl.innerText = "🎯 ডেরা ক্যারাম টুর্নামেন্ট ২০২৬";
+            matchTimeEl.style.display = "none";
+            standbyBox.style.display = "block";
+            activeMatchupEl.style.display = "none";
+            liveContainer.innerHTML = "";
         } else {
-            liveContainer.innerHTML = `<div class="live-control-btn offline">⏳ খুব শীঘ্রই খেলা শুরু হবে</div>`;
+            const stageTag = getRoundLabelBangla(m.roundType || "robin");
+            bannerHeadingEl.innerText = `🔥 আজকের খেলা (${stageTag})`;
+            if (m.time) {
+                matchTimeEl.innerText = m.time;
+                matchTimeEl.style.display = "inline-block";
+            } else {
+                matchTimeEl.style.display = "none";
+            }
+            standbyBox.style.display = "none";
+            activeMatchupEl.style.display = "grid";
+
+            const teamAObj = state.teams.find(t => t.name === m.teamA);
+            if(teamAObj) {
+                document.getElementById('v-teamA').innerText = teamAObj.name;
+                document.getElementById('v-pA1').src = teamAObj.p1;
+                document.getElementById('v-pA2').src = teamAObj.p2;
+                document.getElementById('v-pA1-name').innerText = teamAObj.p1Name;
+                document.getElementById('v-pA2-name').innerText = teamAObj.p2Name;
+            }
+
+            const teamBObj = state.teams.find(t => t.name === m.teamB);
+            if(teamBObj) {
+                document.getElementById('v-teamB').innerText = teamBObj.name;
+                document.getElementById('v-pB1').src = teamBObj.p1;
+                document.getElementById('v-pB2').src = teamBObj.p2;
+                document.getElementById('v-pB1-name').innerText = teamBObj.p1Name;
+                document.getElementById('v-pB2-name').innerText = teamBObj.p2Name;
+            }
+
+            if(m.status === 'live') {
+                liveContainer.innerHTML = `<button class="live-control-btn" onclick="openLiveStream()">🔴 খেলা শুরু হয়েছে (লাইভ স্কোর ও ভিডিও দেখুন)</button>`;
+            } else if (m.isSettled) {
+                liveContainer.innerHTML = `<button class="live-control-btn offline" style="cursor:pointer;" onclick="openLiveStream()">🏆 ম্যাচ সমাপ্ত: ${m.winnerName} জয়ী (স্কোরকার্ড দেখুন)</button>`;
+            } else {
+                liveContainer.innerHTML = `<div class="live-control-btn offline">⏳ নির্ধারিত সময়ে খেলা শুরু হবে</div>`;
+            }
         }
 
         // Admin Live Scoring & Result Summary Update
-        document.getElementById('admin-live-nameA').innerText = m.teamA;
-        document.getElementById('admin-live-nameB').innerText = m.teamB;
+        document.getElementById('admin-live-nameA').innerText = m.teamA || "টিম ১";
+        document.getElementById('admin-live-nameB').innerText = m.teamB || "টিম ২";
         document.getElementById('admin-live-scoreA').innerText = m.scoreA;
         document.getElementById('admin-live-scoreB').innerText = m.scoreB;
         document.getElementById('admin-hit-count').innerText = (m.hits ? m.hits.length : 0) + 1;
 
-        document.getElementById('res-sum-teamA').innerText = m.teamA;
-        document.getElementById('res-sum-teamB').innerText = m.teamB;
+        document.getElementById('res-sum-teamA').innerText = m.teamA || "টিম ১";
+        document.getElementById('res-sum-teamB').innerText = m.teamB || "টিম ২";
         document.getElementById('res-sum-scoreA').innerText = m.scoreA;
         document.getElementById('res-sum-scoreB').innerText = m.scoreB;
 
-        const capA = capScoreAt29(m.scoreA);
-        const capB = capScoreAt29(m.scoreB);
-        const capDiff = Math.abs(capA - capB);
-        const capInfo = (m.scoreA > 29 || m.scoreB > 29) ? ` • ২৯-ক্যাপ ব্যবধান: +${capDiff}` : '';
-
         const statusTextEl = document.getElementById('res-sum-status-text');
-        if (m.isSettled) {
+        if (!m.teamA || !m.teamB) {
+            statusTextEl.style.background = '#f1f5f9';
+            statusTextEl.style.color = '#475569';
+            statusTextEl.innerText = `⏸️ খেলা এখনো শুরু হয়নি`;
+        } else if (m.isSettled) {
             statusTextEl.style.background = '#dcfce7';
             statusTextEl.style.color = '#166534';
-            statusTextEl.innerText = `🏆 ফলাফল চূড়ান্ত: ${m.winnerName} জয়ী (${m.teamA} ${m.scoreA} - ${m.scoreB} ${m.teamB}${capInfo})`;
+            statusTextEl.innerText = `🏆 ফলাফল চূড়ান্ত: ${m.winnerName} জয়ী (${m.teamA} ${m.scoreA} - ${m.scoreB} ${m.teamB})`;
         } else if (m.scoreA > m.scoreB) {
             statusTextEl.style.background = '#dcfce7';
             statusTextEl.style.color = '#166534';
-            statusTextEl.innerText = `🔥 এগিয়ে আছে: ${m.teamA} (+${m.scoreA - m.scoreB} পয়েন্টের ব্যবধানে${capInfo})`;
+            statusTextEl.innerText = `🔥 এগিয়ে আছে: ${m.teamA} (+${m.scoreA - m.scoreB} পয়েন্টের ব্যবধানে)`;
         } else if (m.scoreB > m.scoreA) {
             statusTextEl.style.background = '#dcfce7';
             statusTextEl.style.color = '#166534';
-            statusTextEl.innerText = `🔥 এগিয়ে আছে: ${m.teamB} (+${m.scoreB - m.scoreA} পয়েন্টের ব্যবধানে${capInfo})`;
+            statusTextEl.innerText = `🔥 এগিয়ে আছে: ${m.teamB} (+${m.scoreB - m.scoreA} পয়েন্টের ব্যবধানে)`;
         } else {
             statusTextEl.style.background = '#fef3c7';
             statusTextEl.style.color = '#92400e';
             statusTextEl.innerText = `⚖️ বর্তমানে দুই দলের পয়েন্ট সমান (${m.scoreA} - ${m.scoreB})`;
         }
 
-        const currentStriker = m.rotationOrder[m.currentTurnIdx];
-        const sTeamName = currentStriker.teamSide === 'A' ? m.teamA : m.teamB;
-        document.getElementById('admin-auto-striker-info').innerText = `🔴 এই বোর্ডে হিট/স্ট্রাইক করছেন (পজিশন #${currentStriker.pos}): ${currentStriker.playerName} (${sTeamName})`;
+        const currentStriker = m.rotationOrder && m.rotationOrder[m.currentTurnIdx];
+        if (currentStriker && m.teamA && m.teamB) {
+            const sTeamName = currentStriker.teamSide === 'A' ? m.teamA : m.teamB;
+            document.getElementById('admin-auto-striker-info').innerText = `🔴 এই বোর্ডে হিট/স্ট্রাইক করছেন (পজিশন #${currentStriker.pos}): ${currentStriker.playerName} (${sTeamName})`;
+        } else {
+            document.getElementById('admin-auto-striker-info').innerText = `⏸️ এখনো কোনো খেলা নির্ধারিত হয়নি`;
+        }
 
         const settledAlert = document.getElementById('match-settled-alert');
         const submitHitBtn = document.getElementById('btn-submit-hit');
@@ -3313,14 +3930,17 @@
 
         if (m.isSettled) {
             settledAlert.style.display = 'block';
-            settledAlert.innerText = `🏆 ম্যাচ নিষ্পত্তি হয়েছে! বিজয়ী: ${m.winnerName} (${m.teamA} ${m.scoreA} - ${m.scoreB} ${m.teamB})। ফলাফল মূল পয়েন্ট টেবিলে যুক্ত হয়েছে।`;
+            settledAlert.innerText = `🏆 ম্যাচ নিষ্পত্তি হয়েছে! বিজয়ী: ${m.winnerName} (${m.teamA} ${m.scoreA} - ${m.scoreB} ${m.teamB})।`;
             submitHitBtn.disabled = true;
             forceFinishBtn.disabled = true;
         } else {
             settledAlert.style.display = 'none';
-            submitHitBtn.disabled = false;
-            forceFinishBtn.disabled = false;
+            submitHitBtn.disabled = !hasMatchSelected;
+            forceFinishBtn.disabled = !hasMatchSelected;
         }
+
+        const teamOptionsWithBlank = `<option value="">-- এখনো নির্ধারিত নয় (খেলা বন্ধ/অপেক্ষমাণ) --</option>` +
+            state.teams.map(t => `<option value="${t.name}">${t.name}</option>`).join('');
 
         const dropdownIds = [
             'match-teamA', 'match-teamB',
@@ -3331,7 +3951,7 @@
         dropdownIds.forEach(id => {
             const el = document.getElementById(id);
             if (el) {
-                el.innerHTML = state.teams.map(t => `<option value="${t.name}">${t.name}</option>`).join('');
+                el.innerHTML = teamOptionsWithBlank;
             }
         });
 
@@ -3340,29 +3960,28 @@
             editSelect.innerHTML = state.teams.map((t, idx) => `<option value="${idx}">${t.name}</option>`).join('');
         }
         
-        document.getElementById('match-teamA').value = m.teamA;
-        document.getElementById('match-teamB').value = m.teamB;
-        document.getElementById('match-time-input').value = m.time;
+        document.getElementById('match-round-type').value = m.roundType || "robin";
+        document.getElementById('match-teamA').value = m.teamA || "";
+        document.getElementById('match-teamB').value = m.teamB || "";
+        document.getElementById('match-time-input').value = m.time || "";
         document.getElementById('yt-video-url').value = m.ytUrl || "";
         document.getElementById('fb-video-url').value = m.fbUrl || "";
-        if (document.getElementById('extra-match-teamB') && state.teams.length > 1) document.getElementById('extra-match-teamB').selectedIndex = 1;
-        if (document.getElementById('archive-teamB') && state.teams.length > 1) document.getElementById('archive-teamB').selectedIndex = 1;
 
         const ko = state.knockoutStage;
         if (ko) {
-            document.getElementById('ko-stage-select').value = ko.stage;
-            document.getElementById('sf1-teamA').value = ko.sf1.teamA;
-            document.getElementById('sf1-teamB').value = ko.sf1.teamB;
-            document.getElementById('sf1-time').value = ko.sf1.time;
-            document.getElementById('sf2-teamA').value = ko.sf2.teamA;
-            document.getElementById('sf2-teamB').value = ko.sf2.teamB;
-            document.getElementById('sf2-time').value = ko.sf2.time;
-            document.getElementById('final-teamA').value = ko.final.teamA;
-            document.getElementById('final-teamB').value = ko.final.teamB;
-            document.getElementById('final-time').value = ko.final.time;
+            document.getElementById('ko-stage-select').value = (ko.stage === "robin") ? "robin" : "knockout";
+            document.getElementById('sf1-teamA').value = (ko.sf1 && ko.sf1.teamA) || "";
+            document.getElementById('sf1-teamB').value = (ko.sf1 && ko.sf1.teamB) || "";
+            document.getElementById('sf1-time').value = (ko.sf1 && ko.sf1.time) || "";
+            document.getElementById('sf2-teamA').value = (ko.sf2 && ko.sf2.teamA) || "";
+            document.getElementById('sf2-teamB').value = (ko.sf2 && ko.sf2.teamB) || "";
+            document.getElementById('sf2-time').value = (ko.sf2 && ko.sf2.time) || "";
+            document.getElementById('final-teamA').value = (ko.final && ko.final.teamA) || "";
+            document.getElementById('final-teamB').value = (ko.final && ko.final.teamB) || "";
+            document.getElementById('final-time').value = (ko.final && ko.final.time) || "";
         }
 
-        document.getElementById('match-status').value = m.status;
+        document.getElementById('match-status').value = m.status || "none";
         populateRotationDropdowns();
         updatePointWinnerButtonsUI();
         updateHitPreview();
@@ -3401,7 +4020,6 @@
         }
     }
 
-    // Compress uploaded images automatically so Firebase syncs instantaneously on all mobile phones
     function readAndCompressImage(file, maxWidth = 600, quality = 0.72) {
         return new Promise((resolve) => {
             if (!file) return resolve(null);
