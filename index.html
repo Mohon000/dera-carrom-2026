@@ -1459,8 +1459,9 @@
 
                     <!-- Center -->
                     <div class="m-sb-mid">
-                        <div style="color:#94a3b8;">টার্গেট ২৯</div>
-                        <div style="font-size:1.1rem; font-weight:900; color:var(--accent); margin:2px 0;">VS</div>
+                        <div style="color:#fbbf24; font-weight:800; font-size:0.76rem;" id="sb-series-score">গেম ০ - ০</div>
+                        <div style="color:#94a3b8; font-size:0.7rem;" id="sb-game-no">গেম #১ (২৯)</div>
+                        <div style="font-size:1rem; font-weight:900; color:var(--accent); margin:1px 0;">VS</div>
                         <div style="color:#38bdf8;" id="sb-board-no">বোর্ড #১</div>
                     </div>
 
@@ -1591,11 +1592,15 @@
                 <div id="match-settled-alert" style="display:none; background:#dcfce7; color:#166534; padding:10px; border-radius:10px; font-weight:700; font-size:0.86rem; margin-bottom:10px; text-align:center;"></div>
 
                 <div style="background:#0f172a; color:#fff; padding:10px; border-radius:12px; margin-bottom:10px; text-align:center;">
+                    <div style="font-size:0.78rem; color:#fbbf24; font-weight:700; margin-bottom:4px;">
+                        🏅 বেস্ট অফ ৩ সিরিজ: <span id="admin-series-score">০ - ০</span> • <span id="admin-current-game-label">গেম #১</span>
+                    </div>
                     <div style="display:flex; justify-content:space-between; font-weight:800; font-size:0.96rem;">
                         <span><span id="admin-live-nameA">টিম ১</span>: <span style="color:var(--accent);" id="admin-live-scoreA">0</span></span>
                         <span style="color:#38bdf8;">বোর্ড #<span id="admin-hit-count">1</span></span>
                         <span><span id="admin-live-nameB">টিম ২</span>: <span style="color:var(--accent);" id="admin-live-scoreB">0</span></span>
                     </div>
+                    <div id="admin-games-history-strip" style="font-size:0.74rem; color:#93c5fd; margin-top:4px;"></div>
                     <div id="admin-auto-striker-info" style="font-size:0.78rem; color:#fca5a5; margin-top:4px;">⏸️ দল নির্ধারিত হয়নি</div>
                 </div>
 
@@ -1631,7 +1636,8 @@
                         <span id="res-sum-teamA">টিম ১</span> (<strong id="res-sum-scoreA">0</strong>) VS <span id="res-sum-teamB">টিম ২</span> (<strong id="res-sum-scoreB">0</strong>)
                     </div>
                     <div id="res-sum-status-text" style="font-size:0.8rem; font-weight:700; padding:4px; border-radius:8px; background:#f1f5f9; margin-bottom:8px;">⏳ অপেক্ষমাণ</div>
-                    <button class="m-btn" id="btn-force-finish" onclick="manualPublishToPointsTable()">🏆 ম্যাচ সমাপ্ত করে ফলাফল প্রকাশ করুন</button>
+                    <button class="m-btn" id="btn-finish-single-game" style="background:#0284c7; margin-bottom:6px;" onclick="manualCompleteCurrentGame()">✅ বর্তমান গেম সমাপ্ত করুন</button>
+                    <button class="m-btn" id="btn-force-finish" onclick="manualPublishToPointsTable()">🏆 সম্পূর্ণ ম্যাচ (৩ গেম সিরিজ) সমাপ্ত করুন</button>
                 </div>
             </div>
 
@@ -1761,9 +1767,18 @@
                             <select id="archive-teamA"></select>
                             <select id="archive-teamB"></select>
                         </div>
+                        <div style="font-size:0.76rem; color:#475569; margin-bottom:4px; font-weight:700;">প্রতি গেমের পয়েন্ট (রবিন রাউন্ডে ৩ গেমের পয়েন্ট থেকেই রান রেট হবে):</div>
                         <div class="m-2col m-field">
-                            <input type="number" id="archive-scoreA" value="29" placeholder="স্কোর ১">
-                            <input type="number" id="archive-scoreB" value="15" placeholder="স্কোর ২">
+                            <input type="number" id="archive-g1-scoreA" value="29" placeholder="গেম ১: টিম ১">
+                            <input type="number" id="archive-g1-scoreB" value="15" placeholder="গেম ১: টিম ২">
+                        </div>
+                        <div class="m-2col m-field">
+                            <input type="number" id="archive-g2-scoreA" value="18" placeholder="গেম ২: টিম ১">
+                            <input type="number" id="archive-g2-scoreB" value="29" placeholder="গেম ২: টিম ২">
+                        </div>
+                        <div class="m-2col m-field">
+                            <input type="number" id="archive-g3-scoreA" value="29" placeholder="গেম ৩: টিম ১ (ঐচ্ছিক)">
+                            <input type="number" id="archive-g3-scoreB" value="20" placeholder="গেম ৩: টিম ২ (ঐচ্ছিক)">
                         </div>
                         <div class="m-2col m-field">
                             <input type="text" id="archive-yt-url" placeholder="YouTube লিংক">
@@ -2108,6 +2123,11 @@
             fbUrl: "",
             scoreA: 0,
             scoreB: 0,
+            gamesWonA: 0,
+            gamesWonB: 0,
+            totalPtsA: 0,
+            totalPtsB: 0,
+            gameScores: [],
             rotationOrder: [],
             currentTurnIdx: 0,
             hits: [],
@@ -2205,6 +2225,7 @@
             ...defaultState.currentMatch,
             ...(cloudData.currentMatch || {}),
             hits: (cloudData.currentMatch && cloudData.currentMatch.hits) ? cloudData.currentMatch.hits : [],
+            gameScores: (cloudData.currentMatch && cloudData.currentMatch.gameScores) ? cloudData.currentMatch.gameScores : [],
             rotationOrder: (cloudData.currentMatch && cloudData.currentMatch.rotationOrder) ? cloudData.currentMatch.rotationOrder : []
         };
         state.extraTodayMatches = cloudData.extraTodayMatches || [];
@@ -2249,34 +2270,58 @@
             t.lost = 0;
             t.points = 0;
             t.netMargin = 0;
+            t.gamesCount = 0;
         });
 
         state.completedMatches.forEach(m => {
             const rType = m.roundType || "robin";
             if (rType !== "robin") return;
 
-            const cappedA = capScoreAt29(m.scoreA);
-            const cappedB = capScoreAt29(m.scoreB);
             const teamAObj = state.teams.find(t => t.name === m.teamA);
             const teamBObj = state.teams.find(t => t.name === m.teamB);
 
+            let ptsA = 0;
+            let ptsB = 0;
+            let gCount = 1;
+
+            if (m.gameScores && m.gameScores.length > 0) {
+                gCount = m.gameScores.length;
+                m.gameScores.forEach(g => {
+                    ptsA += capScoreAt29(g.scoreA);
+                    ptsB += capScoreAt29(g.scoreB);
+                });
+            } else if (m.totalPtsA !== undefined && m.totalPtsB !== undefined && (m.totalPtsA > 29 || m.totalPtsB > 29 || m.gamesWonA !== undefined)) {
+                ptsA = Number(m.totalPtsA) || 0;
+                ptsB = Number(m.totalPtsB) || 0;
+                gCount = (m.gamesWonA || 0) + (m.gamesWonB || 0) || 3;
+            } else {
+                ptsA = capScoreAt29(m.scoreA);
+                ptsB = capScoreAt29(m.scoreB);
+                gCount = 1;
+            }
+
+            const didAWin = (m.winner === m.teamA) || (!m.winner && m.scoreA > m.scoreB);
+            const didBWin = (m.winner === m.teamB) || (!m.winner && m.scoreB > m.scoreA);
+
             if (teamAObj) {
                 teamAObj.played += 1;
-                teamAObj.netMargin += (cappedA - cappedB);
-                if (m.scoreA > m.scoreB) {
+                teamAObj.gamesCount += gCount;
+                teamAObj.netMargin += (ptsA - ptsB);
+                if (didAWin) {
                     teamAObj.won += 1;
                     teamAObj.points += 2;
-                } else if (m.scoreA < m.scoreB) {
+                } else if (didBWin) {
                     teamAObj.lost += 1;
                 }
             }
             if (teamBObj) {
                 teamBObj.played += 1;
-                teamBObj.netMargin += (cappedB - cappedA);
-                if (m.scoreB > m.scoreA) {
+                teamBObj.gamesCount += gCount;
+                teamBObj.netMargin += (ptsB - ptsA);
+                if (didBWin) {
                     teamBObj.won += 1;
                     teamBObj.points += 2;
-                } else if (m.scoreB < m.scoreA) {
+                } else if (didAWin) {
                     teamBObj.lost += 1;
                 }
             }
@@ -2423,6 +2468,11 @@
         state.currentMatch.time = target.time;
         state.currentMatch.scoreA = 0;
         state.currentMatch.scoreB = 0;
+        state.currentMatch.gamesWonA = 0;
+        state.currentMatch.gamesWonB = 0;
+        state.currentMatch.totalPtsA = 0;
+        state.currentMatch.totalPtsB = 0;
+        state.currentMatch.gameScores = [];
         state.currentMatch.hits = [];
         state.currentMatch.isSettled = false;
         state.currentMatch.winnerName = "";
@@ -2582,7 +2632,7 @@
                     <div style="font-size:0.8rem; color:#fbbf24; font-weight:700;">✨ চ্যাম্পিয়ন পারফরম্যান্স ✨</div>
                     <h2 style="margin:4px 0; font-size:1.5rem; color:#fff;">দল: ${lastMatch.winner}</h2>
                     <div style="font-size:0.86rem; color:#cbd5e1; margin-bottom:12px;">
-                        ${lastMatch.teamA} (${lastMatch.scoreA}) VS ${lastMatch.teamB} (${lastMatch.scoreB})
+                        ${lastMatch.teamA} (${lastMatch.scoreA} গেম) VS ${lastMatch.teamB} (${lastMatch.scoreB} গেম)
                     </div>
                     <div style="display:flex; justify-content:center; gap:18px; margin-bottom:12px;">
                         <div>
@@ -2996,6 +3046,11 @@
         state.currentMatch.status = "none";
         state.currentMatch.scoreA = 0;
         state.currentMatch.scoreB = 0;
+        state.currentMatch.gamesWonA = 0;
+        state.currentMatch.gamesWonB = 0;
+        state.currentMatch.totalPtsA = 0;
+        state.currentMatch.totalPtsB = 0;
+        state.currentMatch.gameScores = [];
         state.currentMatch.rotationOrder = [];
         state.currentMatch.currentTurnIdx = 0;
         state.currentMatch.hits = [];
@@ -3030,9 +3085,11 @@
             m.scoreB += hitPoints;
         }
 
+        const gameNo = (m.gameScores ? m.gameScores.length : 0) + 1;
         const boardNo = m.hits.length + 1;
         m.hits.push({
             boardNo,
+            gameNo,
             strikerPos: currentStriker.pos,
             strikerName: currentStriker.playerName,
             strikerTeam: strikerTeamName,
@@ -3040,38 +3097,131 @@
             guti: selectedGutiCount,
             gotRed: redStatus === 'yes',
             points: hitPoints,
-            label: `#${boardNo}: ${pointWinnerTeamName} +${hitPoints}${redStatus === 'yes' ? ' (রেড)' : ''}`
+            label: `গেম ${gameNo} • #${boardNo}: ${pointWinnerTeamName} +${hitPoints}${redStatus === 'yes' ? ' (রেড)' : ''}`
         });
 
         m.currentTurnIdx = (m.currentTurnIdx + 1) % 4;
         const nextStriker = m.rotationOrder[m.currentTurnIdx];
 
-        m.commentary = `বোর্ড #${boardNo}: ${pointWinnerTeamName} +${hitPoints} পয়েন্ট! পরবর্তী হিট: ${nextStriker.playerName}।`;
+        m.commentary = `গেম #${gameNo} (বোর্ড #${boardNo}): ${pointWinnerTeamName} +${hitPoints} পয়েন্ট! পরবর্তী হিট: ${nextStriker.playerName}।`;
 
         if (m.scoreA >= 29 || m.scoreB >= 29) {
+            completeSingleGameInSeries();
+        } else {
+            broadcastPushNotification(`🎯 গেম #${gameNo} (বোর্ড #${boardNo}): ${pointWinnerTeamName} +${hitPoints}! (${m.teamA} ${m.scoreA} - ${m.scoreB} ${m.teamB})`);
+        }
+    }
+
+    function completeSingleGameInSeries() {
+        const m = state.currentMatch;
+        if (!m.gameScores) m.gameScores = [];
+        const gameNo = m.gameScores.length + 1;
+        const gScoreA = capScoreAt29(m.scoreA);
+        const gScoreB = capScoreAt29(m.scoreB);
+        const gameWinner = gScoreA > gScoreB ? m.teamA : m.teamB;
+
+        m.gameScores.push({
+            gameNo,
+            scoreA: gScoreA,
+            scoreB: gScoreB,
+            winner: gameWinner
+        });
+
+        m.totalPtsA = (m.totalPtsA || 0) + gScoreA;
+        m.totalPtsB = (m.totalPtsB || 0) + gScoreB;
+
+        if (gScoreA > gScoreB) {
+            m.gamesWonA = (m.gamesWonA || 0) + 1;
+        } else {
+            m.gamesWonB = (m.gamesWonB || 0) + 1;
+        }
+
+        const roundType = m.roundType || "robin";
+        const isRobin = roundType === "robin";
+
+        // Best of 3: First team to win 2 games wins the match!
+        // In Robin Round, even if 2-0, allow 3rd game if admin wants, OR if 3 games are played / 2 wins reached:
+        // Wait: User said "প্রত্যেকটা দলের সঙ্গে দলের একটা করে ম্যাচ হবে সেই ম্যাচের মধ্যে তিনবার খেলা হবে, অর্থাৎ তিনবার গেম হবে। হলে সেই তিনবারের মধ্যে দুইবার যে জয়ী হবে সে জয়ী হবে কিন্তু তিনটা ম্যাচেরই হিসাব কাউন্টডাউন করা হবে করে রান রেট হবে"
+        // So in Robin round, play all 3 games (up to 3 games) so all 3 games' points count for NRR!
+        // In Knockout (sf1, sf2, final), NRR is not needed, so as soon as a team wins 2 games (Best of 3), the match ends!
+        const shouldEndSeries = isRobin
+            ? (m.gameScores.length >= 3)
+            : (m.gamesWonA >= 2 || m.gamesWonB >= 2 || m.gameScores.length >= 3);
+
+        if (shouldEndSeries) {
             settleMatchAndPushToPointsTable();
         } else {
-            broadcastPushNotification(`🎯 বোর্ড #${boardNo}: ${pointWinnerTeamName} +${hitPoints}! (${m.teamA} ${m.scoreA} - ${m.scoreB} ${m.teamB})`);
+            const nextGameNo = m.gameScores.length + 1;
+            m.scoreA = 0;
+            m.scoreB = 0;
+            m.commentary = `🏅 গেম #${gameNo} সমাপ্ত (${gameWinner} জয়ী: ${gScoreA}-${gScoreB})! সিরিজ স্কোর: ${m.teamA} ${m.gamesWonA} - ${m.gamesWonB} ${m.teamB}। এখন গেম #${nextGameNo} শুরু হবে!`;
+            broadcastPushNotification(`🏅 গেম #${gameNo} জয়ী: ${gameWinner} (${gScoreA}-${gScoreB})! সিরিজ: ${m.teamA} ${m.gamesWonA} - ${m.gamesWonB} ${m.teamB}। গেম #${nextGameNo} শুরু হচ্ছে!`);
+        }
+    }
+
+    function manualCompleteCurrentGame() {
+        const m = state.currentMatch;
+        if (!m.teamA || !m.teamB || m.isSettled) return;
+        if (m.scoreA === m.scoreB) {
+            alert("বর্তমান গেমে দুই দলের পয়েন্ট সমান অবস্থায় গেম সমাপ্ত করা যাবে না!");
+            return;
+        }
+        const gameNo = (m.gameScores ? m.gameScores.length : 0) + 1;
+        if (confirm(`গেম #${gameNo} (${m.teamA} ${m.scoreA} - ${m.scoreB} ${m.teamB}) সমাপ্ত করবেন?`)) {
+            completeSingleGameInSeries();
         }
     }
 
     function manualPublishToPointsTable() {
         const m = state.currentMatch;
         if (!m.teamA || !m.teamB || m.isSettled) return;
-        if (m.scoreA === m.scoreB) {
-            alert("দুই দলের পয়েন্ট সমান অবস্থায় ম্যাচ সমাপ্ত করা যাবে না!");
+        if (!m.gameScores) m.gameScores = [];
+
+        // If current game has ongoing points, include it as a finished game if not tied
+        if (m.scoreA > 0 || m.scoreB > 0) {
+            if (m.scoreA === m.scoreB) {
+                alert("চলমান গেমে দুই দলের পয়েন্ট সমান! আগে চলমান গেমটির ফলাফল নির্ধারণ করুন।");
+                return;
+            }
+            const gScoreA = capScoreAt29(m.scoreA);
+            const gScoreB = capScoreAt29(m.scoreB);
+            const gameWinner = gScoreA > gScoreB ? m.teamA : m.teamB;
+            m.gameScores.push({
+                gameNo: m.gameScores.length + 1,
+                scoreA: gScoreA,
+                scoreB: gScoreB,
+                winner: gameWinner
+            });
+            m.totalPtsA = (m.totalPtsA || 0) + gScoreA;
+            m.totalPtsB = (m.totalPtsB || 0) + gScoreB;
+            if (gScoreA > gScoreB) m.gamesWonA = (m.gamesWonA || 0) + 1;
+            else m.gamesWonB = (m.gamesWonB || 0) + 1;
+            m.scoreA = 0;
+            m.scoreB = 0;
+        }
+
+        if ((m.gamesWonA || 0) === (m.gamesWonB || 0)) {
+            alert("দুই দলের জয়ী গেম সংখ্যা সমান! কমপক্ষে ২টি গেমে জয়ী হতে হবে।");
             return;
         }
-        if (confirm(`বর্তমান স্কোর (${m.teamA} ${m.scoreA} - ${m.scoreB} ${m.teamB}) অনুযায়ী ম্যাচ সমাপ্ত করবেন?`)) {
+
+        if (confirm(`সিরিজ ফলাফল (${m.teamA} ${m.gamesWonA} - ${m.gamesWonB} ${m.teamB} গেম) চূড়ান্ত করে প্রকাশ করবেন?`)) {
             settleMatchAndPushToPointsTable();
         }
     }
 
-    function saveCompletedMatchArchive(teamA, teamB, scoreA, scoreB, ytUrl, fbUrl, roundType = "robin") {
-        const winner = scoreA > scoreB ? teamA : teamB;
+    function saveCompletedMatchArchive(teamA, teamB, gamesWonA, gamesWonB, ytUrl, fbUrl, roundType = "robin", gameScores = [], totalPtsA = null, totalPtsB = null) {
+        const winner = gamesWonA > gamesWonB ? teamA : teamB;
         const todayFormatted = formatDateBangla(getTodayDateKey()).formattedDate;
         const playedTime = new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' });
         const nextMatchNumber = state.completedMatches.length + 1;
+
+        let calcPtsA = totalPtsA;
+        let calcPtsB = totalPtsB;
+        if ((calcPtsA === null || calcPtsB === null) && gameScores && gameScores.length > 0) {
+            calcPtsA = gameScores.reduce((sum, g) => sum + capScoreAt29(g.scoreA), 0);
+            calcPtsB = gameScores.reduce((sum, g) => sum + capScoreAt29(g.scoreB), 0);
+        }
 
         state.completedMatches.unshift({
             id: Date.now(),
@@ -3079,8 +3229,13 @@
             roundType,
             teamA,
             teamB,
-            scoreA,
-            scoreB,
+            scoreA: gamesWonA,
+            scoreB: gamesWonB,
+            gamesWonA,
+            gamesWonB,
+            totalPtsA: calcPtsA !== null ? calcPtsA : gamesWonA,
+            totalPtsB: calcPtsB !== null ? calcPtsB : gamesWonB,
+            gameScores: gameScores || [],
             winner,
             ytUrl: ytUrl || "",
             fbUrl: fbUrl || "",
@@ -3089,7 +3244,7 @@
         });
 
         if (roundType === "sf1" || roundType === "sf2" || roundType === "final") {
-            applyKnockoutMatchResult(roundType, teamA, teamB, scoreA, scoreB);
+            applyKnockoutMatchResult(roundType, teamA, teamB, gamesWonA, gamesWonB);
         } else {
             checkAndTriggerAutoRobinRoundCompletion();
         }
@@ -3103,17 +3258,50 @@
             alert("দুটি আলাদা দল নির্বাচন করুন!");
             return;
         }
-        const scoreA = parseInt(document.getElementById('archive-scoreA').value) || 0;
-        const scoreB = parseInt(document.getElementById('archive-scoreB').value) || 0;
+
+        const g1A = parseInt(document.getElementById('archive-g1-scoreA').value) || 0;
+        const g1B = parseInt(document.getElementById('archive-g1-scoreB').value) || 0;
+        const g2A = parseInt(document.getElementById('archive-g2-scoreA').value) || 0;
+        const g2B = parseInt(document.getElementById('archive-g2-scoreB').value) || 0;
+        const g3AVal = document.getElementById('archive-g3-scoreA').value.trim();
+        const g3BVal = document.getElementById('archive-g3-scoreB').value.trim();
+
+        const gameScores = [
+            { gameNo: 1, scoreA: capScoreAt29(g1A), scoreB: capScoreAt29(g1B), winner: g1A > g1B ? teamA : teamB },
+            { gameNo: 2, scoreA: capScoreAt29(g2A), scoreB: capScoreAt29(g2B), winner: g2A > g2B ? teamA : teamB }
+        ];
+
+        if (g3AVal !== "" || g3BVal !== "") {
+            const g3A = parseInt(g3AVal) || 0;
+            const g3B = parseInt(g3BVal) || 0;
+            gameScores.push({ gameNo: 3, scoreA: capScoreAt29(g3A), scoreB: capScoreAt29(g3B), winner: g3A > g3B ? teamA : teamB });
+        }
+
+        let gamesWonA = 0;
+        let gamesWonB = 0;
+        let totalPtsA = 0;
+        let totalPtsB = 0;
+        gameScores.forEach(g => {
+            totalPtsA += g.scoreA;
+            totalPtsB += g.scoreB;
+            if (g.scoreA > g.scoreB) gamesWonA++;
+            else if (g.scoreB > g.scoreA) gamesWonB++;
+        });
+
+        if (gamesWonA === gamesWonB) {
+            alert("দুই দলের জয়ী গেম সংখ্যা সমান হতে পারবে না! (যেমন ২-১ বা ২-০ হতে হবে)");
+            return;
+        }
+
         const ytUrl = document.getElementById('archive-yt-url').value.trim();
         const fbUrl = document.getElementById('archive-fb-url').value.trim();
 
-        saveCompletedMatchArchive(teamA, teamB, scoreA, scoreB, ytUrl, fbUrl, roundType);
+        saveCompletedMatchArchive(teamA, teamB, gamesWonA, gamesWonB, ytUrl, fbUrl, roundType, gameScores, totalPtsA, totalPtsB);
         render();
         document.getElementById('archive-yt-url').value = '';
         document.getElementById('archive-fb-url').value = '';
-        const winner = scoreA > scoreB ? teamA : teamB;
-        broadcastPushNotification(`📊 ফলাফল: ${teamA} (${scoreA}) VS ${teamB} (${scoreB}) — ${winner} জয়ী!`);
+        const winner = gamesWonA > gamesWonB ? teamA : teamB;
+        broadcastPushNotification(`📊 ফলাফল: ${teamA} (${gamesWonA} গেম) VS ${teamB} (${gamesWonB} গেম) — ${winner} জয়ী!`);
         alert("✅ যুক্ত হয়েছে!");
     }
 
@@ -3130,16 +3318,30 @@
 
         m.isSettled = true;
         m.status = "soon";
-        const winnerName = m.scoreA > m.scoreB ? m.teamA : m.teamB;
+        const gamesWonA = m.gamesWonA || 0;
+        const gamesWonB = m.gamesWonB || 0;
+        const winnerName = gamesWonA > gamesWonB ? m.teamA : m.teamB;
         const roundType = m.roundType || "robin";
         const stageLabel = getRoundLabelBangla(roundType);
 
+        const gamesSummary = (m.gameScores || []).map(g => `গেম ${g.gameNo}: ${g.scoreA}-${g.scoreB}`).join(', ');
         m.winnerName = winnerName;
-        m.commentary = `🏆 ম্যাচ সমাপ্ত (${stageLabel})! ${winnerName} জয়ী (${m.teamA} ${m.scoreA} - ${m.scoreB} ${m.teamB})`;
+        m.commentary = `🏆 ম্যাচ সমাপ্ত (${stageLabel})! ${winnerName} জয়ী (${gamesWonA}-${gamesWonB} গেম${gamesSummary ? ' | ' + gamesSummary : ''})`;
 
-        saveCompletedMatchArchive(m.teamA, m.teamB, m.scoreA, m.scoreB, m.ytUrl, m.fbUrl, roundType);
+        saveCompletedMatchArchive(
+            m.teamA,
+            m.teamB,
+            gamesWonA,
+            gamesWonB,
+            m.ytUrl,
+            m.fbUrl,
+            roundType,
+            m.gameScores || [],
+            m.totalPtsA || 0,
+            m.totalPtsB || 0
+        );
 
-        const msg = `🏁 ম্যাচ সমাপ্ত (${stageLabel})! ${winnerName} জয়ী হয়েছে (${m.teamA} ${m.scoreA} - ${m.scoreB} ${m.teamB})।`;
+        const msg = `🏁 ম্যাচ সমাপ্ত (${stageLabel})! ${winnerName} জয়ী হয়েছে (${m.teamA} ${gamesWonA} - ${gamesWonB} ${m.teamB} গেম)।`;
         addNotice(msg, false);
         broadcastPushNotification(msg);
     }
@@ -3231,6 +3433,8 @@
         document.getElementById('sb-nameB').innerText = m.teamB;
         document.getElementById('sb-scoreA').innerText = m.scoreA;
         document.getElementById('sb-scoreB').innerText = m.scoreB;
+        document.getElementById('sb-series-score').innerText = `গেম ${m.gamesWonA || 0} - ${m.gamesWonB || 0}`;
+        document.getElementById('sb-game-no').innerText = `গেম #${(m.gameScores ? m.gameScores.length : 0) + 1} (২৯)`;
         document.getElementById('sb-board-no').innerText = `বোর্ড #${m.hits.length + 1}`;
         document.getElementById('sb-commentary').innerText = `📢 ${m.commentary}`;
         document.getElementById('sb-current-striker-badge').innerText = `🔴 ${currentStriker.playerName}`;
@@ -3276,8 +3480,9 @@
     }
 
     function calculateNRR(team) {
-        if (team.played === 0) return "0.00";
-        const avgMargin = team.netMargin / team.played;
+        const divisor = team.gamesCount || team.played;
+        if (divisor === 0) return "0.00";
+        const avgMargin = team.netMargin / divisor;
         return (avgMargin > 0 ? "+" : "") + avgMargin.toFixed(2);
     }
 
@@ -3484,7 +3689,15 @@
             if (match.ytUrl) linksHtml += `<a href="${match.ytUrl}" target="_blank" class="replay-btn" style="background:#dc2626;">▶️ YouTube ভিডিও</a>`;
             if (match.fbUrl) linksHtml += `<a href="${match.fbUrl}" target="_blank" class="replay-btn" style="background:#1877f2;">📘 Facebook ভিডিও</a>`;
 
-            const stageTag = getRoundLabelBangla(match.roundType || "robin");
+            const rType = match.roundType || "robin";
+            const stageTag = getRoundLabelBangla(rType);
+            const hasGames = match.gameScores && match.gameScores.length > 0;
+            const gamesDetailText = hasGames
+                ? match.gameScores.map(g => `গেম ${g.gameNo}: ${g.scoreA}-${g.scoreB}`).join(' | ')
+                : '';
+            const totalPtsText = (rType === "robin" && (match.totalPtsA !== undefined && match.totalPtsB !== undefined))
+                ? ` • মোট পয়েন্ট (NRR): ${match.totalPtsA}-${match.totalPtsB}`
+                : '';
 
             return `
                 <div class="archive-item">
@@ -3492,7 +3705,8 @@
                         <span class="archive-teams">🎯 ${match.teamA} VS ${match.teamB}</span>
                         <span class="archive-stage-tag">${stageTag}</span>
                     </div>
-                    <div class="archive-score-pill">🏆 ${match.teamA} ${match.scoreA} - ${match.scoreB} ${match.teamB} (${match.winner} জয়ী)</div>
+                    <div class="archive-score-pill">🏆 ${match.teamA} ${match.scoreA} - ${match.scoreB} ${match.teamB} গেম (${match.winner} জয়ী)</div>
+                    ${gamesDetailText ? `<div style="font-size:0.76rem; color:#334155; font-weight:600; margin-bottom:4px;">📋 ${gamesDetailText}${totalPtsText}</div>` : ''}
                     <div style="font-size:0.75rem; color:var(--muted);">📅 ${match.date} ${match.playedTime ? '• ⏰ ' + match.playedTime : ''}</div>
                     ${linksHtml ? `<div class="archive-btns">${linksHtml}</div>` : ''}
                 </div>
@@ -3605,6 +3819,18 @@
         }
 
         // Admin Controls Sync
+        const gamesWonA = m.gamesWonA || 0;
+        const gamesWonB = m.gamesWonB || 0;
+        const currentGameNo = (m.gameScores ? m.gameScores.length : 0) + 1;
+        document.getElementById('admin-series-score').innerText = `${gamesWonA} - ${gamesWonB}`;
+        document.getElementById('admin-current-game-label').innerText = m.isSettled ? 'সিরিজ সমাপ্ত' : `গেম #${currentGameNo}`;
+        const gamesHistEl = document.getElementById('admin-games-history-strip');
+        if (gamesHistEl) {
+            gamesHistEl.innerText = (m.gameScores && m.gameScores.length > 0)
+                ? 'সম্পন্ন গেম: ' + m.gameScores.map(g => `গেম ${g.gameNo} (${g.scoreA}-${g.scoreB})`).join(' | ')
+                : '';
+        }
+
         document.getElementById('admin-live-nameA').innerText = m.teamA || "টিম ১";
         document.getElementById('admin-live-nameB').innerText = m.teamB || "টিম ২";
         document.getElementById('admin-live-scoreA').innerText = m.scoreA;
@@ -3613,20 +3839,16 @@
 
         document.getElementById('res-sum-teamA').innerText = m.teamA || "টিম ১";
         document.getElementById('res-sum-teamB').innerText = m.teamB || "টিম ২";
-        document.getElementById('res-sum-scoreA').innerText = m.scoreA;
-        document.getElementById('res-sum-scoreB').innerText = m.scoreB;
+        document.getElementById('res-sum-scoreA').innerText = `${gamesWonA} গেম (${m.scoreA})`;
+        document.getElementById('res-sum-scoreB').innerText = `${gamesWonB} গেম (${m.scoreB})`;
 
         const statusTextEl = document.getElementById('res-sum-status-text');
         if (!m.teamA || !m.teamB) {
             statusTextEl.innerText = `⏸️ খেলা এখনো শুরু হয়নি`;
         } else if (m.isSettled) {
-            statusTextEl.innerText = `🏆 ফলাফল চূড়ান্ত: ${m.winnerName} জয়ী`;
-        } else if (m.scoreA > m.scoreB) {
-            statusTextEl.innerText = `🔥 এগিয়ে: ${m.teamA} (+${m.scoreA - m.scoreB})`;
-        } else if (m.scoreB > m.scoreA) {
-            statusTextEl.innerText = `🔥 এগিয়ে: ${m.teamB} (+${m.scoreB - m.scoreA})`;
+            statusTextEl.innerText = `🏆 ফলাফল চূড়ান্ত: ${m.winnerName} জয়ী (${gamesWonA}-${gamesWonB} গেম)`;
         } else {
-            statusTextEl.innerText = `⚖️ সমান পয়েন্ট (${m.scoreA} - ${m.scoreB})`;
+            statusTextEl.innerText = `🏅 সিরিজ: ${m.teamA} ${gamesWonA} - ${gamesWonB} ${m.teamB} গেম | গেম #${currentGameNo} চলছে`;
         }
 
         const currentStriker = m.rotationOrder && m.rotationOrder[m.currentTurnIdx];
@@ -3645,10 +3867,12 @@
             settledAlert.innerText = `🏆 বিজয়ী: ${m.winnerName} (${m.teamA} ${m.scoreA} - ${m.scoreB} ${m.teamB})`;
             submitHitBtn.disabled = true;
             forceFinishBtn.disabled = true;
+            document.getElementById('btn-finish-single-game').disabled = true;
         } else {
             settledAlert.style.display = 'none';
             submitHitBtn.disabled = !hasMatchSelected;
             forceFinishBtn.disabled = !hasMatchSelected;
+            document.getElementById('btn-finish-single-game').disabled = !hasMatchSelected;
         }
 
         const teamOptionsWithBlank = `<option value="">-- এখনো নির্ধারিত নয় --</option>` +
