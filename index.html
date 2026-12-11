@@ -38,12 +38,11 @@
             background-color: var(--bg);
             color: var(--text);
             margin: 0;
-            padding: 0 0 76px 0; /* Space for bottom mobile nav */
+            padding: 0 0 76px 0;
             line-height: 1.45;
             overflow-x: hidden;
         }
 
-        /* Mobile App Shell Container (Centered cleanly even if opened on PC) */
         .app-shell {
             max-width: 520px;
             margin: 0 auto;
@@ -52,7 +51,6 @@
             position: relative;
         }
 
-        /* Compact Sticky Mobile App Header */
         .app-header {
             background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 65%, #991b1b 100%);
             color: #fff;
@@ -115,6 +113,22 @@
             color: #dcfce7;
         }
 
+        .schedule-quick-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: linear-gradient(90deg, #f59e0b, #d97706);
+            color: #0f172a;
+            border: none;
+            padding: 3px 11px;
+            border-radius: 20px;
+            font-size: 0.76rem;
+            font-weight: 800;
+            cursor: pointer;
+            font-family: inherit;
+            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.35);
+        }
+
         .pulse-dot {
             width: 7px;
             height: 7px;
@@ -156,7 +170,6 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* Section Title Bar */
         .sec-header {
             display: flex;
             justify-content: space-between;
@@ -184,7 +197,6 @@
             border-radius: 20px;
         }
 
-        /* Hero Match Card (Mobile Side-by-Side Compact Sports Card) */
         .hero-match-card {
             background: linear-gradient(145deg, #0f172a, #1e293b);
             color: #fff;
@@ -230,7 +242,6 @@
             border-radius: 20px;
         }
 
-        /* Standby Box */
         .standby-box {
             background: rgba(255, 255, 255, 0.06);
             border: 1px dashed rgba(245, 158, 11, 0.55);
@@ -251,7 +262,6 @@
             color: #cbd5e1;
         }
 
-        /* Side-by-Side VS Grid optimized for 360px+ Mobile Screens */
         .mobile-vs-grid {
             display: grid;
             grid-template-columns: 1fr auto 1fr;
@@ -367,7 +377,6 @@
             100% { transform: scale(1); }
         }
 
-        /* Mobile Card Container */
         .mobile-card {
             background: var(--card);
             border-radius: var(--radius-lg);
@@ -377,7 +386,6 @@
             margin-bottom: 14px;
         }
 
-        /* Compact Mobile Points Table */
         .mobile-table {
             width: 100%;
             border-collapse: collapse;
@@ -476,7 +484,6 @@
             font-size: 0.86rem;
         }
 
-        /* Separate Knockout Window (Mobile Stacked Cards) */
         .knockout-shell {
             background: linear-gradient(155deg, #0f172a, #1e1b4b);
             border-radius: var(--radius-lg);
@@ -600,7 +607,6 @@
             color: #dcfce7;
         }
 
-        /* Completed Matches Mobile Cards */
         .archive-item {
             background: #fff;
             border-radius: 14px;
@@ -663,7 +669,6 @@
             color: #fff;
         }
 
-        /* Live Stream & Cricket Scoreboard (Mobile Optimized) */
         .live-header-bar {
             display: flex;
             justify-content: space-between;
@@ -741,7 +746,6 @@
             padding: 16px;
         }
 
-        /* Mobile Cricket-Style Live Scoreboard */
         .m-scoreboard {
             background: linear-gradient(145deg, #0b132b, #1c2541);
             color: #fff;
@@ -879,8 +883,6 @@
             color: #e2e8f0;
         }
 
-
-        /* Video Gallery Section */
         .video-gallery-card {
             background: #fff;
             border-radius: 14px;
@@ -937,7 +939,6 @@
             background: linear-gradient(90deg, #0f172a, #1e3a8a);
         }
 
-        /* Social Feed & Notice Cards */
         .feed-card {
             background: #fff;
             border-radius: 14px;
@@ -997,7 +998,6 @@
             color: var(--brand-blue);
         }
 
-        /* Bottom Native Mobile Navigation Bar */
         .bottom-nav {
             position: fixed;
             bottom: 0;
@@ -1043,7 +1043,6 @@
             transform: scale(1.1);
         }
 
-        /* Mobile-First Admin Controls */
         .admin-section-card {
             background: #fff;
             border-radius: 16px;
@@ -1159,7 +1158,6 @@
             color: #14532d;
         }
 
-        /* Modals & Popups (Mobile Sheet Style) */
         .modal-overlay {
             position: fixed;
             inset: 0;
@@ -1214,7 +1212,6 @@
             overflow-y: auto;
         }
 
-        /* Toast Notification */
         #live-toast {
             position: fixed;
             top: 12px;
@@ -1233,7 +1230,6 @@
             font-size: 0.88rem;
         }
 
-        /* Fireworks for Winner Celebration */
         .fireworks-stage {
             position: fixed;
             inset: 0;
@@ -1253,6 +1249,56 @@
             0% { transform: translate(0, 0) scale(1); opacity: 1; }
             100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
         }
+
+        .round-chk-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            background: #f8fafc;
+            padding: 8px;
+            border-radius: 12px;
+            border: 1px solid #cbd5e1;
+            margin-bottom: 10px;
+        }
+        .round-chk-label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #0f172a;
+            cursor: pointer;
+            margin: 0;
+        }
+        .round-chk-label input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            margin: 0;
+            accent-color: #1e3a8a;
+            cursor: pointer;
+        }
+        .draw-preview-card {
+            background: #0f172a;
+            color: #fff;
+            border: 2px solid var(--accent);
+            border-radius: 14px;
+            padding: 14px 12px;
+            margin-top: 10px;
+            margin-bottom: 10px;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+        }
+        .sched-match-card {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-left: 4px solid #1e3a8a;
+            border-radius: 12px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            box-shadow: var(--shadow-sm);
+        }
+        .sched-match-card.semi { border-left-color: #0284c7; }
+        .sched-match-card.final { border-left-color: #dc2626; background: #fffbeb; }
     </style>
 </head>
 <body>
@@ -1276,6 +1322,7 @@
         <div class="header-pills">
             <span class="meta-pill">👁️ ভিজিটর: <strong id="viewer-total-visitors">0</strong></span>
             <span class="meta-pill live-dot-pill"><span class="pulse-dot"></span> লাইভ সিঙ্ক</span>
+            <button type="button" class="schedule-quick-btn" onclick="openScheduleModal()">📅 শিডিউল</button>
             <span class="meta-pill" id="header-user-pill" style="display:none;">👤 <span id="header-user-name"></span></span>
         </div>
     </header>
@@ -1292,16 +1339,13 @@
                         <span class="match-time-pill" id="v-match-time" style="display:none;"></span>
                     </div>
 
-                    <!-- Standby Box when no match is active -->
                     <div id="v-standby-match-box" class="standby-box">
                         <h3>⏳ এখনো কোনো খেলা শুরু হয়নি</h3>
                         <p>খেলার সময়সূচি ও অংশগ্রহণকারী দল নির্ধারিত হলে এখানে জানানো হবে।</p>
                     </div>
 
-                    <!-- Active Side-by-Side VS Matchup -->
                     <div id="v-active-matchup" style="display:none;">
                         <div class="mobile-vs-grid">
-                            <!-- Team A -->
                             <div class="m-team-col">
                                 <div class="m-avatars-pair">
                                     <div class="m-player-unit">
@@ -1316,10 +1360,8 @@
                                 <div class="m-team-pill" id="v-teamA">দল ১</div>
                             </div>
 
-                            <!-- Center VS -->
                             <div class="m-vs-badge">VS</div>
 
-                            <!-- Team B -->
                             <div class="m-team-col">
                                 <div class="m-avatars-pair">
                                     <div class="m-player-unit">
@@ -1339,7 +1381,6 @@
                     <div id="live-badge-container"></div>
                 </div>
 
-                <!-- Extra Scheduled Matches -->
                 <div id="extra-today-matches-container"></div>
             </div>
 
@@ -1370,7 +1411,7 @@
                 </div>
             </div>
 
-            <!-- 3. Separate Knockout Stage Window (Semi-Finals & Grand Final) -->
+            <!-- 3. Separate Knockout Stage Window -->
             <div id="knockout-stage-section" class="knockout-shell" style="display:none;">
                 <h3 id="knockout-section-heading">🏆 সেমিফাইনাল ও গ্র্যান্ড ফাইনাল</h3>
                 <p class="ko-subnote">* ১ম ও ২য় সেমিফাইনালের বিজয়ী দল অটো গ্র্যান্ড ফাইনালে যাবে</p>
@@ -1439,14 +1480,12 @@
             <div class="stream-tabs" id="stream-switcher-bar"></div>
             <div id="live-video-wrapper"></div>
 
-            <!-- Mobile Cricket-Style Live Scoreboard -->
             <div class="m-scoreboard">
                 <div class="m-sb-top">
                     <span id="sb-match-stage-title">🏆 লাইভ স্কোরকার্ড</span>
                     <span id="sb-current-striker-badge" style="background:rgba(0,0,0,0.4); padding:2px 8px; border-radius:10px;">স্ট্রাইক #১</span>
                 </div>
                 <div class="m-sb-scores">
-                    <!-- Team A -->
                     <div class="m-sb-team" id="sb-boxA">
                         <div class="m-sb-avatars">
                             <img id="sb-pA1" src="">
@@ -1457,7 +1496,6 @@
                         <div style="font-size:0.72rem; color:#94a3b8;" id="sb-strikeA">অপেক্ষমান</div>
                     </div>
 
-                    <!-- Center -->
                     <div class="m-sb-mid">
                         <div style="color:#fbbf24; font-weight:800; font-size:0.76rem;" id="sb-series-score">গেম ০ - ০</div>
                         <div style="color:#94a3b8; font-size:0.7rem;" id="sb-game-no">গেম #১ (২৯)</div>
@@ -1465,7 +1503,6 @@
                         <div style="color:#38bdf8;" id="sb-board-no">বোর্ড #১</div>
                     </div>
 
-                    <!-- Team B -->
                     <div class="m-sb-team" id="sb-boxB">
                         <div class="m-sb-avatars">
                             <img id="sb-pB1" src="">
@@ -1477,10 +1514,8 @@
                     </div>
                 </div>
 
-                <!-- 4-Player Striking Order -->
                 <div class="m-rot-grid" id="sb-rotation-strip"></div>
 
-                <!-- Board-by-Board Timeline -->
                 <div class="m-hits-scroll" id="sb-hit-timeline">
                     <span style="color:var(--accent); font-size:0.78rem; font-weight:700;">🎯 বোর্ড:</span>
                     <span style="color:#64748b; font-size:0.78rem;">এখনো কোনো বোর্ড সম্পন্ন হয়নি</span>
@@ -1490,14 +1525,13 @@
             </div>
         </div>
 
-        <!-- ADMIN CONTROL PANEL (MOBILE OPTIMIZED) -->
+        <!-- ADMIN CONTROL PANEL -->
         <div id="admin-panel" class="panel">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
                 <h2 class="sec-title">⚙️ অ্যাডমিন প্যানেল</h2>
                 <button class="mini-back-btn" style="background:var(--primary); color:#fff;" onclick="switchTab('visitor')">👀 ভিউয়ার মোড</button>
             </div>
 
-            <!-- Compact Stats Bar -->
             <div class="admin-section-card" style="padding:10px; background:#f8fafc;">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; font-size:0.82rem; font-weight:700;">
                     <span>🔴 লাইভ: <strong id="admin-stat-live">1</strong></span>
@@ -1505,6 +1539,56 @@
                     <span>🌐 মোট: <strong id="admin-stat-total">1</strong></span>
                     <button type="button" onclick="openDailyDbModal()" style="background:var(--brand-blue); color:#fff; border:none; padding:4px 10px; border-radius:8px; font-size:0.76rem; font-weight:700; cursor:pointer; font-family:inherit;">📆 ডাটাবেজ</button>
                 </div>
+            </div>
+
+            <!-- Live One-by-One Robin Round Lottery & Round Visibility Control -->
+            <div class="admin-section-card" style="border-color:#f59e0b; background:#fffbeb;">
+                <h3>🎲 লাইভ লটারি ড্র (এক-এক-করে রাউন্ড রবিন)</h3>
+                <div style="font-size:0.78rem; color:#475569; margin-bottom:6px; font-weight:700;">
+                    ভিউয়ারদের "📅 শিডিউল" বাটনে কোন পর্ব দেখাবে তা টিক দিয়ে নির্ধারণ করুন:
+                </div>
+                <div class="round-chk-row">
+                    <label class="round-chk-label">
+                        <input type="checkbox" id="chk-vis-robin" onchange="updateLiveRoundVisibility()">
+                        <span>রবিন রাউন্ড</span>
+                    </label>
+                    <label class="round-chk-label">
+                        <input type="checkbox" id="chk-vis-semi" onchange="updateLiveRoundVisibility()">
+                        <span>সেমিফাইনাল</span>
+                    </label>
+                    <label class="round-chk-label">
+                        <input type="checkbox" id="chk-vis-final" onchange="updateLiveRoundVisibility()">
+                        <span>ফাইনাল</span>
+                    </label>
+                </div>
+
+                <div class="m-field">
+                    <label>টুর্নামেন্ট শুরুর তারিখ (প্রতিদিন ২টি স্লট: ৬:৩০-৮:৩০ ও ৮:৩০-১০:৩০):</label>
+                    <input type="date" id="lottery-start-date">
+                </div>
+
+                <div class="m-2col m-field">
+                    <button type="button" class="m-btn" style="background:#1e3a8a;" onclick="prepareLiveRobinLottery()">১. সবার সাথে সবার পুল</button>
+                    <button type="button" class="m-btn" id="btn-draw-next-match" style="background:#d97706;" onclick="drawNextLiveMatch()">২. ১টি ম্যাচ ড্র করুন 🎲</button>
+                </div>
+
+                <div id="live-lottery-queue-status" style="font-size:0.78rem; color:#92400e; font-weight:700; text-align:center; margin-bottom:6px;">
+                    লটারি পুল প্রস্তুত হয়নি
+                </div>
+
+                <!-- Single Drawn Match Preview & Confirm to Go Live -->
+                <div id="live-drawn-preview-box" class="draw-preview-card" style="display:none;">
+                    <div style="font-size:0.74rem; color:#fde68a; font-weight:700; margin-bottom:4px;">
+                        🎯 ড্র হওয়া পরবর্তী ম্যাচ (ওকে করলে লাইভে যাবে):
+                    </div>
+                    <div id="live-drawn-preview-text" style="font-size:0.98rem; font-weight:800; margin-bottom:10px;"></div>
+                    <div class="m-2col">
+                        <button type="button" class="m-btn" style="background:#16a34a;" onclick="sendDrawnMatchToLiveSchedule()">✅ ওকে / লাইভে পাঠান</button>
+                        <button type="button" class="m-btn" style="background:#475569;" onclick="redrawCurrentPendingMatch()">🔄 পুনরায় ড্র</button>
+                    </div>
+                </div>
+
+                <div id="admin-published-schedule-list" style="margin-top:8px;"></div>
             </div>
 
             <!-- 1. Main Match Setup -->
@@ -1541,7 +1625,6 @@
                     </div>
                 </div>
 
-                <!-- 4-Player Rotation -->
                 <div id="admin-rotation-setup-box" style="background:#f8fafc; padding:10px; border-radius:12px; border:1px solid #cbd5e1; margin-bottom:10px;">
                     <label style="font-size:0.8rem; color:var(--brand-blue); font-weight:700; display:block; margin-bottom:6px;">🎯 হিট/স্ট্রাইক ক্রম (১ → ২ → ৩ → ৪):</label>
                     <div class="m-2col">
@@ -1842,7 +1925,16 @@
 </div>
 
 <!-- MODALS -->
-<!-- Admin Login Modal -->
+<div class="modal-overlay" id="viewer-schedule-modal">
+    <div class="modal-card">
+        <div class="modal-head">
+            <h3>📅 খেলার সময়সূচি</h3>
+            <button type="button" class="modal-x" onclick="closeScheduleModal()">✕</button>
+        </div>
+        <div class="modal-content-scroll" id="viewer-schedule-body" style="background:#f8fafc;"></div>
+    </div>
+</div>
+
 <div class="modal-overlay" id="admin-login-modal">
     <div class="modal-card" style="max-width:340px;">
         <div class="modal-head">
@@ -1857,7 +1949,6 @@
     </div>
 </div>
 
-<!-- Visitor Registration Modal -->
 <div class="modal-overlay" id="follower-modal">
     <div class="modal-card">
         <div class="modal-head">
@@ -1882,7 +1973,6 @@
     </div>
 </div>
 
-<!-- 1st Popup: Notice Board -->
 <div class="modal-overlay" id="notice-popup-modal">
     <div class="modal-card">
         <div class="modal-head">
@@ -1896,7 +1986,6 @@
     </div>
 </div>
 
-<!-- 2nd Popup: Last Match Winner Celebration -->
 <div class="modal-overlay" id="winner-celebration-modal">
     <div class="fireworks-stage" id="fireworks-stage"></div>
     <div class="modal-card" style="z-index:5005;">
@@ -1911,7 +2000,6 @@
     </div>
 </div>
 
-<!-- 3rd Popup: Knockout Announcement -->
 <div class="modal-overlay" id="knockout-popup-modal">
     <div class="modal-card">
         <div class="modal-head" style="background:linear-gradient(135deg, #312e81, #991b1b);">
@@ -1925,7 +2013,6 @@
     </div>
 </div>
 
-<!-- Team Match Details Modal -->
 <div class="modal-overlay" id="team-details-modal">
     <div class="modal-card">
         <div class="modal-head">
@@ -1936,7 +2023,6 @@
     </div>
 </div>
 
-<!-- Daily Visitor Database Modal -->
 <div class="modal-overlay" id="daily-db-modal">
     <div class="modal-card">
         <div class="modal-head">
@@ -1960,9 +2046,6 @@
 </div>
 
 <script>
-    // =========================================================================
-    // FIREBASE REALTIME CLOUD CONFIGURATION
-    // =========================================================================
     const firebaseConfig = {
         apiKey: "AIzaSyB4KPCyzOqjOO2DHcma0qtFNB08tVv5zbA",
         authDomain: "dera-carrom-2026.firebaseapp.com",
@@ -2148,7 +2231,13 @@
         notices: [],
         posts: [],
         adminPass: "1234",
-        latestAlert: { id: 0, text: "" }
+        latestAlert: { id: 0, text: "" },
+        liveScheduleDraw: {
+            publishedMatches: [],
+            remainingPool: [],
+            pendingDrawnMatch: null,
+            roundVisibility: { robin: true, semi: false, final: false }
+        }
     };
 
     let state = {
@@ -2168,7 +2257,13 @@
             notices: state.notices || [],
             posts: state.posts || [],
             adminPass: adminPassword,
-            latestAlert: state.latestAlert || { id: 0, text: "" }
+            latestAlert: state.latestAlert || { id: 0, text: "" },
+            liveScheduleDraw: state.liveScheduleDraw || {
+                publishedMatches: [],
+                remainingPool: [],
+                pendingDrawnMatch: null,
+                roundVisibility: { robin: true, semi: false, final: false }
+            }
         };
         db.ref('tournamentData').set(payload);
     }
@@ -2243,6 +2338,18 @@
         state.posts = cloudData.posts || [];
         if (cloudData.adminPass) adminPassword = cloudData.adminPass;
 
+        const cSched = cloudData.liveScheduleDraw || {};
+        state.liveScheduleDraw = {
+            publishedMatches: Array.isArray(cSched.publishedMatches) ? cSched.publishedMatches : [],
+            remainingPool: Array.isArray(cSched.remainingPool) ? cSched.remainingPool : [],
+            pendingDrawnMatch: cSched.pendingDrawnMatch || null,
+            roundVisibility: {
+                robin: cSched.roundVisibility && cSched.roundVisibility.robin !== undefined ? Boolean(cSched.roundVisibility.robin) : true,
+                semi: cSched.roundVisibility && cSched.roundVisibility.semi !== undefined ? Boolean(cSched.roundVisibility.semi) : false,
+                final: cSched.roundVisibility && cSched.roundVisibility.final !== undefined ? Boolean(cSched.roundVisibility.final) : false
+            }
+        };
+
         if (cloudData.latestAlert && cloudData.latestAlert.id) {
             if (lastKnownNotiId === null) {
                 lastKnownNotiId = cloudData.latestAlert.id;
@@ -2256,8 +2363,275 @@
         if (document.getElementById('live-stream-panel').classList.contains('active')) {
             renderLivePanel();
         }
+        if (document.getElementById('viewer-schedule-modal').style.display === 'flex') {
+            renderViewerScheduleModal();
+        }
         checkVisitorLogin();
     });
+
+    function updateLiveRoundVisibility() {
+        const rChk = document.getElementById('chk-vis-robin');
+        const sChk = document.getElementById('chk-vis-semi');
+        const fChk = document.getElementById('chk-vis-final');
+        state.liveScheduleDraw.roundVisibility = {
+            robin: rChk ? rChk.checked : true,
+            semi: sChk ? sChk.checked : false,
+            final: fChk ? fChk.checked : false
+        };
+        syncStateToCloud();
+    }
+
+    function generateAllRobinPairs(teamNames) {
+        const pairs = [];
+        for (let i = 0; i < teamNames.length; i++) {
+            for (let j = i + 1; j < teamNames.length; j++) {
+                pairs.push([teamNames[i], teamNames[j]]);
+            }
+        }
+        return pairs;
+    }
+
+    function prepareLiveRobinLottery() {
+        const startDateInput = document.getElementById('lottery-start-date');
+        const startDateVal = startDateInput ? startDateInput.value : '';
+        if (!startDateVal) {
+            alert("দয়া করে টুর্নামেন্ট শুরুর তারিখ সিলেক্ট করুন!");
+            return;
+        }
+        const teamNames = state.teams.map(t => t.name).filter(Boolean);
+        if (teamNames.length < 2) {
+            alert("লটারির জন্য অন্তত ২টি দল থাকতে হবে!");
+            return;
+        }
+
+        const allPairs = generateAllRobinPairs(teamNames);
+        const slots = ['সন্ধ্যা ৬:৩০ - রাত ৮:৩০', 'রাত ৮:৩০ - রাত ১০:৩০'];
+        const [y, m, d] = startDateVal.split('-').map(Number);
+        const baseDate = new Date(y, m - 1, d);
+        const alreadyCount = (state.liveScheduleDraw.publishedMatches || []).filter(pm => pm.round === 'robin').length;
+
+        state.liveScheduleDraw.remainingPool = allPairs.map((pair, idx) => {
+            const totalIdx = alreadyCount + idx;
+            const dayOffset = Math.floor(totalIdx / 2);
+            const slotLabel = slots[totalIdx % 2];
+            const matchDate = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate() + dayOffset);
+            const dateStr = matchDate.toLocaleDateString('bn-BD', { day: 'numeric', month: 'long', year: 'numeric' });
+            return {
+                matchNo: totalIdx + 1,
+                round: 'robin',
+                teamA: pair[0],
+                teamB: pair[1],
+                date: dateStr,
+                slot: slotLabel
+            };
+        });
+
+        state.liveScheduleDraw.pendingDrawnMatch = null;
+        syncStateToCloud();
+        alert(`✅ ${teamNames.length}টি দলের মধ্যে সবার সাথে সবার মোট ${allPairs.length}টি রাউন্ড-রবিন ম্যাচের পুল তৈরি হয়েছে! এখন "২. ১টি ম্যাচ ড্র করুন 🎲" চাপুন।`);
+    }
+
+    function drawNextLiveMatch() {
+        const sched = state.liveScheduleDraw;
+        if (sched.pendingDrawnMatch) {
+            alert("আগে ড্র হওয়া বর্তমান ম্যাচটি 'ওকে / লাইভে পাঠান' অথবা 'পুনরায় ড্র' করুন!");
+            return;
+        }
+        if (!sched.remainingPool || sched.remainingPool.length === 0) {
+            alert("সব রাউন্ড-রবিন ম্যাচ ড্র হয়ে গেছে! নতুন পুল চাইলে আবার ১ নম্বর বাটনে চাপুন।");
+            return;
+        }
+
+        const randIdx = Math.floor(Math.random() * sched.remainingPool.length);
+        const pickedPairObj = sched.remainingPool.splice(randIdx, 1)[0];
+
+        sched.pendingDrawnMatch = {
+            id: Date.now(),
+            matchNo: pickedPairObj.matchNo,
+            round: 'robin',
+            teamA: pickedPairObj.teamA,
+            teamB: pickedPairObj.teamB,
+            date: pickedPairObj.date,
+            slot: pickedPairObj.slot
+        };
+
+        syncStateToCloud();
+    }
+
+    function redrawCurrentPendingMatch() {
+        const sched = state.liveScheduleDraw;
+        if (!sched.pendingDrawnMatch) return;
+        const curr = sched.pendingDrawnMatch;
+        sched.remainingPool.push({
+            matchNo: curr.matchNo,
+            round: curr.round || 'robin',
+            teamA: curr.teamA,
+            teamB: curr.teamB,
+            date: curr.date,
+            slot: curr.slot
+        });
+        sched.pendingDrawnMatch = null;
+        drawNextLiveMatch();
+    }
+
+    function sendDrawnMatchToLiveSchedule() {
+        const sched = state.liveScheduleDraw;
+        if (!sched.pendingDrawnMatch) return;
+
+        const matchToPublish = { ...sched.pendingDrawnMatch };
+        if (!Array.isArray(sched.publishedMatches)) {
+            sched.publishedMatches = [];
+        }
+        matchToPublish.matchNo = sched.publishedMatches.length + 1;
+        sched.publishedMatches.push(matchToPublish);
+
+        if (!sched.roundVisibility.robin) {
+            sched.roundVisibility.robin = true;
+        }
+
+        sched.pendingDrawnMatch = null;
+        broadcastPushNotification(`🎲 লাইভে নতুন ম্যাচ যুক্ত হলো: ${matchToPublish.teamA} বনাম ${matchToPublish.teamB} (${matchToPublish.date}, ${matchToPublish.slot})`);
+    }
+
+    function deletePublishedScheduleMatch(matchId) {
+        if (!confirm("প্রকাশিত এই শিডিউল ম্যাচটি মুছে ফেলবেন?")) return;
+        state.liveScheduleDraw.publishedMatches = (state.liveScheduleDraw.publishedMatches || []).filter(m => m.id !== matchId);
+        renderLiveLotteryAdminUI();
+        syncStateToCloud();
+    }
+
+    function renderLiveLotteryAdminUI() {
+        const sched = state.liveScheduleDraw || {};
+        const vis = sched.roundVisibility || { robin: true, semi: false, final: false };
+        const rChk = document.getElementById('chk-vis-robin');
+        const sChk = document.getElementById('chk-vis-semi');
+        const fChk = document.getElementById('chk-vis-final');
+        if (rChk) rChk.checked = Boolean(vis.robin);
+        if (sChk) sChk.checked = Boolean(vis.semi);
+        if (fChk) fChk.checked = Boolean(vis.final);
+
+        const poolCount = (sched.remainingPool || []).length;
+        const pubCount = (sched.publishedMatches || []).length;
+        const qStatus = document.getElementById('live-lottery-queue-status');
+        if (qStatus) {
+            qStatus.innerText = `বাকি পুল: ${poolCount.toLocaleString('bn-BD')} ম্যাচ | লাইভে এসেছে: ${pubCount.toLocaleString('bn-BD')} ম্যাচ`;
+        }
+
+        const drawBtn = document.getElementById('btn-draw-next-match');
+        const previewBox = document.getElementById('live-drawn-preview-box');
+        const previewText = document.getElementById('live-drawn-preview-text');
+
+        if (sched.pendingDrawnMatch) {
+            if (drawBtn) drawBtn.disabled = true;
+            if (previewBox) previewBox.style.display = 'block';
+            if (previewText) {
+                previewText.innerHTML = `
+                    ম্যাচ #${sched.pendingDrawnMatch.matchNo}: <span style="color:#fbbf24;">${escapeHtml(sched.pendingDrawnMatch.teamA)}</span> VS <span style="color:#38bdf8;">${escapeHtml(sched.pendingDrawnMatch.teamB)}</span><br>
+                    <span style="font-size:0.78rem; color:#cbd5e1; font-weight:600;">📅 ${escapeHtml(sched.pendingDrawnMatch.date)} • ⏰ ${escapeHtml(sched.pendingDrawnMatch.slot)}</span>
+                `;
+            }
+        } else {
+            if (drawBtn) drawBtn.disabled = (poolCount === 0);
+            if (previewBox) previewBox.style.display = 'none';
+        }
+
+        const listEl = document.getElementById('admin-published-schedule-list');
+        if (!listEl) return;
+        const pub = sched.publishedMatches || [];
+        if (pub.length === 0) {
+            listEl.innerHTML = '';
+            return;
+        }
+        listEl.innerHTML = pub.map((m, i) => `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; background:#fff; padding:6px 10px; border-radius:8px; border:1px solid #cbd5e1; margin-bottom:5px; font-size:0.78rem;">
+                <div>
+                    <strong>#${i + 1} ${escapeHtml(m.teamA)} vs ${escapeHtml(m.teamB)}</strong>
+                    <div style="font-size:0.7rem; color:#64748b;">${escapeHtml(m.date)} • ${escapeHtml(m.slot)}</div>
+                </div>
+                <button type="button" onclick="deletePublishedScheduleMatch(${m.id})" style="background:#dc2626; color:#fff; border:none; padding:4px 8px; border-radius:6px; font-weight:700; cursor:pointer;">✕</button>
+            </div>
+        `).join('');
+    }
+
+    function openScheduleModal() {
+        renderViewerScheduleModal();
+        document.getElementById('viewer-schedule-modal').style.display = 'flex';
+    }
+
+    function closeScheduleModal() {
+        document.getElementById('viewer-schedule-modal').style.display = 'none';
+    }
+
+    function renderViewerScheduleModal() {
+        const bodyEl = document.getElementById('viewer-schedule-body');
+        if (!bodyEl) return;
+
+        const vis = state.liveScheduleDraw.roundVisibility || { robin: true, semi: false, final: false };
+        const pubRobin = (state.liveScheduleDraw.publishedMatches || []).filter(m => (m.round || 'robin') === 'robin');
+        const ko = state.knockoutStage || {};
+
+        let html = '';
+
+        if (vis.robin) {
+            html += `<div style="font-weight:800; color:#1e3a8a; font-size:0.94rem; margin-bottom:6px;">🔄 রবিন রাউন্ড সময়সূচি</div>`;
+            if (pubRobin.length === 0) {
+                html += `<div style="background:#fff; padding:10px; border-radius:10px; font-size:0.82rem; color:#64748b; margin-bottom:12px;">রবিন রাউন্ডের কোনো ম্যাচ এখনো লাইভে প্রকাশ করা হয়নি।</div>`;
+            } else {
+                html += pubRobin.map((m, idx) => `
+                    <div class="sched-match-card">
+                        <div style="display:flex; justify-content:space-between; font-size:0.72rem; color:#64748b; margin-bottom:2px;">
+                            <span>ম্যাচ #${idx + 1}</span>
+                            <span>⏰ ${escapeHtml(m.slot || '')}</span>
+                        </div>
+                        <div style="font-weight:800; font-size:0.92rem; color:#0f172a;">${escapeHtml(m.teamA)} VS ${escapeHtml(m.teamB)}</div>
+                        <div style="font-size:0.76rem; color:#1e3a8a; font-weight:600; margin-top:2px;">📅 ${escapeHtml(m.date || '')}</div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        if (vis.semi) {
+            html += `<div style="font-weight:800; color:#0284c7; font-size:0.94rem; margin:10px 0 6px 0;">🥇 সেমিফাইনাল সময়সূচি</div>`;
+            const sfList = [
+                { label: '১ম সেমিফাইনাল', data: ko.sf1 },
+                { label: '২য় সেমিফাইনাল', data: ko.sf2 }
+            ].filter(item => item.data && (item.data.teamA || item.data.teamB));
+
+            if (sfList.length === 0) {
+                html += `<div style="background:#fff; padding:10px; border-radius:10px; font-size:0.82rem; color:#64748b; margin-bottom:12px;">সেমিফাইনালের দল এখনো নির্ধারিত হয়নি।</div>`;
+            } else {
+                html += sfList.map(item => `
+                    <div class="sched-match-card semi">
+                        <div style="font-size:0.74rem; font-weight:700; color:#0284c7;">${item.label}</div>
+                        <div style="font-weight:800; font-size:0.92rem; color:#0f172a;">${escapeHtml(item.data.teamA || 'TBD')} VS ${escapeHtml(item.data.teamB || 'TBD')}</div>
+                        ${item.data.time ? `<div style="font-size:0.76rem; color:#475569; margin-top:2px;">📅 ${escapeHtml(item.data.time)}</div>` : ''}
+                    </div>
+                `).join('');
+            }
+        }
+
+        if (vis.final) {
+            html += `<div style="font-weight:800; color:#dc2626; font-size:0.94rem; margin:10px 0 6px 0;">👑 গ্র্যান্ড ফাইনাল সময়সূচি</div>`;
+            const fData = ko.final;
+            if (!fData || (!fData.teamA && !fData.teamB)) {
+                html += `<div style="background:#fff; padding:10px; border-radius:10px; font-size:0.82rem; color:#64748b;">ফাইনালের দল এখনো নির্ধারিত হয়নি।</div>`;
+            } else {
+                html += `
+                    <div class="sched-match-card final">
+                        <div style="font-size:0.74rem; font-weight:800; color:#dc2626;">👑 গ্র্যান্ড ফাইনাল</div>
+                        <div style="font-weight:800; font-size:0.96rem; color:#0f172a;">${escapeHtml(fData.teamA || '১ম সেমি বিজয়ী')} VS ${escapeHtml(fData.teamB || '২য় সেমি বিজয়ী')}</div>
+                        ${fData.time ? `<div style="font-size:0.76rem; color:#475569; margin-top:2px;">📅 ${escapeHtml(fData.time)}</div>` : ''}
+                    </div>
+                `;
+            }
+        }
+
+        if (!html) {
+            html = `<div style="text-align:center; padding:24px 12px; color:#64748b; font-size:0.88rem;">এই মুহূর্তে কোনো পর্বের সময়সূচি উন্মুক্ত করা হয়নি।</div>`;
+        }
+
+        bodyEl.innerHTML = html;
+    }
 
     function capScoreAt29(score) {
         return Math.min(29, Math.max(0, Number(score) || 0));
@@ -2380,7 +2754,9 @@
 
         broadcastPushNotification(`🔥 সেমিফাইনাল লাইনআপ: ১ম সেমি (${sorted[0].name} vs ${sorted[3].name}), ২য় সেমি (${sorted[1].name} vs ${sorted[2].name})`);
         if (!isSilent) {
-            alert(`✅ সেমিফাইনাল সেট হয়েছে!\n১ম সেমি: ${sorted[0].name} vs ${sorted[3].name}\n২য় সেমি: ${sorted[1].name} vs ${sorted[2].name}`);
+            alert(`✅ সেমিফাইনাল সেট হয়েছে!
+১ম সেমি: ${sorted[0].name} vs ${sorted[3].name}
+২য় সেমি: ${sorted[1].name} vs ${sorted[2].name}`);
         }
     }
 
@@ -2569,7 +2945,6 @@
         document.getElementById('team-details-modal').style.display = 'none';
     }
 
-    // 3-Step Chained Popups
     function startVisitorPopupChain() {
         if (hasStartedPopupChainThisVisit) return;
         hasStartedPopupChainThisVisit = true;
@@ -2743,7 +3118,6 @@
         document.getElementById('knockout-popup-modal').style.display = 'none';
     }
 
-    // Admin Lock & Password
     function handleAdminLockClick() {
         if (isAdminAuthenticated) {
             switchTab('admin');
@@ -3139,11 +3513,6 @@
         const roundType = m.roundType || "robin";
         const isRobin = roundType === "robin";
 
-        // Best of 3: First team to win 2 games wins the match!
-        // In Robin Round, even if 2-0, allow 3rd game if admin wants, OR if 3 games are played / 2 wins reached:
-        // Wait: User said "প্রত্যেকটা দলের সঙ্গে দলের একটা করে ম্যাচ হবে সেই ম্যাচের মধ্যে তিনবার খেলা হবে, অর্থাৎ তিনবার গেম হবে। হলে সেই তিনবারের মধ্যে দুইবার যে জয়ী হবে সে জয়ী হবে কিন্তু তিনটা ম্যাচেরই হিসাব কাউন্টডাউন করা হবে করে রান রেট হবে"
-        // So in Robin round, play all 3 games (up to 3 games) so all 3 games' points count for NRR!
-        // In Knockout (sf1, sf2, final), NRR is not needed, so as soon as a team wins 2 games (Best of 3), the match ends!
         const shouldEndSeries = isRobin
             ? (m.gameScores.length >= 3)
             : (m.gamesWonA >= 2 || m.gamesWonB >= 2 || m.gameScores.length >= 3);
@@ -3177,7 +3546,6 @@
         if (!m.teamA || !m.teamB || m.isSettled) return;
         if (!m.gameScores) m.gameScores = [];
 
-        // If current game has ongoing points, include it as a finished game if not tied
         if (m.scoreA > 0 || m.scoreB > 0) {
             if (m.scoreA === m.scoreB) {
                 alert("চলমান গেমে দুই দলের পয়েন্ট সমান! আগে চলমান গেমটির ফলাফল নির্ধারণ করুন।");
@@ -3730,6 +4098,7 @@
         renderKnockoutSection();
         renderCompletedMatches();
         renderVideoGallery();
+        renderLiveLotteryAdminUI();
 
         const sortedTeams = [...state.teams].sort((a, b) => {
             if (b.points !== a.points) return b.points - a.points;
@@ -3818,7 +4187,6 @@
             }
         }
 
-        // Admin Controls Sync
         const gamesWonA = m.gamesWonA || 0;
         const gamesWonB = m.gamesWonB || 0;
         const currentGameNo = (m.gameScores ? m.gameScores.length : 0) + 1;
