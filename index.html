@@ -1731,6 +1731,35 @@
 
                 <button class="m-btn" id="btn-submit-hit" style="background:var(--brand-blue); margin-bottom:10px;" onclick="recordHitScore()">✅ বোর্ড স্কোর যোগ করুন</button>
 
+                <!-- Live Board Hits Edit / Undo / Direct Score Correction Box -->
+                <div id="admin-live-hits-edit-box" style="background:#fff; border:1.5px solid #93c5fd; border-radius:12px; padding:10px; margin-bottom:10px; display:none;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:6px; flex-wrap:wrap;">
+                        <span style="font-size:0.84rem; font-weight:800; color:#1e3a8a;">✏️ বোর্ড স্কোর এডিট ও সংশোধন</span>
+                        <div style="display:flex; gap:5px;">
+                            <button type="button" onclick="undoLastHitScore()" style="background:#f59e0b; color:#0f172a; border:none; padding:4px 9px; border-radius:7px; font-size:0.75rem; font-weight:800; cursor:pointer; font-family:inherit;">↩️ শেষ বোর্ড বাতিল</button>
+                            <button type="button" onclick="toggleDirectScoreAdjustBox()" style="background:#0f172a; color:#fde68a; border:none; padding:4px 9px; border-radius:7px; font-size:0.75rem; font-weight:700; cursor:pointer; font-family:inherit;">🔢 সরাসরি স্কোর</button>
+                        </div>
+                    </div>
+
+                    <!-- Direct Score Manual Override -->
+                    <div id="direct-score-adjust-box" style="display:none; background:#f8fafc; border:1px dashed #64748b; border-radius:9px; padding:8px; margin-bottom:8px;">
+                        <div style="font-size:0.74rem; font-weight:700; color:#334155; margin-bottom:6px;">চলমান গেমের পয়েন্ট সরাসরি পরিবর্তন করুন:</div>
+                        <div class="m-2col" style="margin-bottom:6px;">
+                            <div>
+                                <label style="font-size:0.72rem; font-weight:700;" id="direct-adj-labelA">টিম ১ পয়েন্ট:</label>
+                                <input type="number" id="direct-adj-scoreA" min="0" max="29" style="padding:6px; font-size:0.85rem;">
+                            </div>
+                            <div>
+                                <label style="font-size:0.72rem; font-weight:700;" id="direct-adj-labelB">টিম ২ পয়েন্ট:</label>
+                                <input type="number" id="direct-adj-scoreB" min="0" max="29" style="padding:6px; font-size:0.85rem;">
+                            </div>
+                        </div>
+                        <button type="button" onclick="applyDirectScoreAdjustment()" style="width:100%; background:#16a34a; color:#fff; border:none; padding:6px; border-radius:7px; font-size:0.78rem; font-weight:700; cursor:pointer; font-family:inherit;">💾 সরাসরি স্কোর সেভ করুন</button>
+                    </div>
+
+                    <div id="admin-live-hits-list" style="max-height:240px; overflow-y:auto;"></div>
+                </div>
+
                 <div style="background:#fff; border:1.5px solid #cbd5e1; border-radius:12px; padding:10px; text-align:center;">
                     <div style="font-size:0.86rem; font-weight:700; margin-bottom:4px;">
                         <span id="res-sum-teamA">টিম ১</span> (<strong id="res-sum-scoreA">0</strong>) VS <span id="res-sum-teamB">টিম ২</span> (<strong id="res-sum-scoreB">0</strong>)
@@ -3898,6 +3927,209 @@
         }
     }
 
+    function recalculateCurrentGameFromHits() {
+        const m = state.currentMatch;
+        if (!m || !m.teamA || !m.teamB) return;
+        const currentGameNo = (m.gameScores ? m.gameScores.length : 0) + 1;
+        const hits = Array.isArray(m.hits) ? m.hits : [];
+
+        // Re-index boardNo sequentially and recalculate current game's scoreA & scoreB
+        let newScoreA = 0;
+        let newScoreB = 0;
+        hits.forEach((h, idx) => {
+            h.boardNo = idx + 1;
+            const gNo = h.gameNo || 1;
+            const pts = (Number(h.guti) || 0) + (h.gotRed ? 5 : 0);
+            h.points = pts;
+            h.label = `গেম ${gNo} • #${h.boardNo}: ${h.pointWinnerTeam} +${pts}${h.gotRed ? ' (রেড)' : ''}`;
+            if (gNo === currentGameNo) {
+                if (h.pointWinnerTeam === m.teamA) newScoreA += pts;
+                else if (h.pointWinnerTeam === m.teamB) newScoreB += pts;
+            }
+        });
+
+        m.scoreA = newScoreA;
+        m.scoreB = newScoreB;
+    }
+
+    function renderAdminLiveHitsList() {
+        const box = document.getElementById('admin-live-hits-edit-box');
+        const listEl = document.getElementById('admin-live-hits-list');
+        if (!box || !listEl) return;
+
+        const m = state.currentMatch;
+        const hits = Array.isArray(m.hits) ? m.hits : [];
+        const hasTeams = Boolean(m && m.teamA && m.teamB);
+
+        if (!hasTeams || (hits.length === 0 && (m.scoreA || 0) === 0 && (m.scoreB || 0) === 0)) {
+            box.style.display = 'none';
+            return;
+        }
+
+        box.style.display = 'block';
+        const lblA = document.getElementById('direct-adj-labelA');
+        const lblB = document.getElementById('direct-adj-labelB');
+        const inpA = document.getElementById('direct-adj-scoreA');
+        const inpB = document.getElementById('direct-adj-scoreB');
+        if (lblA) lblA.innerText = `${m.teamA} পয়েন্ট:`;
+        if (lblB) lblB.innerText = `${m.teamB} পয়েন্ট:`;
+        if (inpA && document.activeElement !== inpA) inpA.value = m.scoreA || 0;
+        if (inpB && document.activeElement !== inpB) inpB.value = m.scoreB || 0;
+
+        if (hits.length === 0) {
+            listEl.innerHTML = `<div style="font-size:0.76rem; color:#64748b; text-align:center; padding:4px;">কোনো বোর্ড এন্ট্রি নেই। উপরে "সরাসরি স্কোর" থেকে পয়েন্ট ঠিক করতে পারবেন।</div>`;
+            return;
+        }
+
+        const currentGameNo = (m.gameScores ? m.gameScores.length : 0) + 1;
+        // Show latest hits on top
+        const reversedItems = hits.map((h, idx) => ({ h, idx })).reverse();
+
+        listEl.innerHTML = reversedItems.map(({ h, idx }) => {
+            const gNo = h.gameNo || 1;
+            const isCurrentGame = (gNo === currentGameNo) && !m.isSettled;
+            const gutiOpts = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n =>
+                `<option value="${n}" ${Number(h.guti) === n ? 'selected' : ''}>${n}টি গুটি</option>`
+            ).join('');
+
+            return `
+                <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:9px; padding:7px 9px; margin-bottom:6px; font-size:0.78rem;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                        <div>
+                            <strong style="color:#0f172a;">বোর্ড #${h.boardNo || (idx + 1)}</strong>
+                            <span style="font-size:0.7rem; background:#e0e7ff; color:#1e3a8a; padding:1px 6px; border-radius:6px; font-weight:700;">গেম #${gNo}</span>
+                            <div style="font-size:0.75rem; color:#166534; font-weight:700; margin-top:2px;">
+                                ${escapeHtml(h.pointWinnerTeam)} (+${h.points} পয়েন্ট: গুটি ${h.guti}${h.gotRed ? ' + রেড ৫' : ''})
+                            </div>
+                        </div>
+                        ${isCurrentGame ? `
+                        <div style="display:flex; gap:4px; flex-shrink:0;">
+                            <button type="button" onclick="toggleEditHitRow(${idx})" style="background:#0284c7; color:#fff; border:none; padding:4px 8px; border-radius:6px; font-size:0.72rem; font-weight:700; cursor:pointer;">✏️ এডিট</button>
+                            <button type="button" onclick="deleteHitScoreRow(${idx})" style="background:#dc2626; color:#fff; border:none; padding:4px 8px; border-radius:6px; font-size:0.72rem; font-weight:700; cursor:pointer;">✕</button>
+                        </div>` : `<span style="font-size:0.68rem; color:#64748b;">সম্পন্ন গেম</span>`}
+                    </div>
+
+                    ${isCurrentGame ? `
+                    <div id="edit-hit-row-${idx}" style="display:none; margin-top:8px; padding-top:8px; border-top:1px dashed #94a3b8; background:#fff; padding:8px; border-radius:8px;">
+                        <div style="margin-bottom:6px;">
+                            <label style="font-size:0.7rem; font-weight:700; color:#334155;">পয়েন্ট প্রাপক দল:</label>
+                            <select id="edit-hit-team-${idx}" style="padding:5px; font-size:0.76rem;">
+                                <option value="${escapeHtml(m.teamA)}" ${h.pointWinnerTeam === m.teamA ? 'selected' : ''}>${escapeHtml(m.teamA)}</option>
+                                <option value="${escapeHtml(m.teamB)}" ${h.pointWinnerTeam === m.teamB ? 'selected' : ''}>${escapeHtml(m.teamB)}</option>
+                            </select>
+                        </div>
+                        <div class="m-2col" style="margin-bottom:6px;">
+                            <div>
+                                <label style="font-size:0.7rem; font-weight:700; color:#334155;">গুটির সংখ্যা:</label>
+                                <select id="edit-hit-guti-${idx}" style="padding:5px; font-size:0.76rem;">${gutiOpts}</select>
+                            </div>
+                            <div>
+                                <label style="font-size:0.7rem; font-weight:700; color:#334155;">রেড (কুইন):</label>
+                                <select id="edit-hit-red-${idx}" style="padding:5px; font-size:0.76rem;">
+                                    <option value="no" ${!h.gotRed ? 'selected' : ''}>না (০)</option>
+                                    <option value="yes" ${h.gotRed ? 'selected' : ''}>হ্যাঁ (+৫)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div style="display:flex; gap:6px;">
+                            <button type="button" onclick="saveEditedHitRow(${idx})" style="flex:1; background:#16a34a; color:#fff; border:none; padding:6px; border-radius:6px; font-weight:700; cursor:pointer; font-size:0.75rem;">💾 আপডেট সেভ</button>
+                            <button type="button" onclick="toggleEditHitRow(${idx})" style="background:#64748b; color:#fff; border:none; padding:6px 10px; border-radius:6px; font-weight:700; cursor:pointer; font-size:0.75rem;">বাতিল</button>
+                        </div>
+                    </div>` : ''}
+                </div>
+            `;
+        }).join('');
+    }
+
+    function toggleEditHitRow(idx) {
+        const el = document.getElementById(`edit-hit-row-${idx}`);
+        if (!el) return;
+        el.style.display = (el.style.display === 'none' || !el.style.display) ? 'block' : 'none';
+    }
+
+    function saveEditedHitRow(idx) {
+        const m = state.currentMatch;
+        if (!m || !m.hits || !m.hits[idx]) return;
+
+        const newTeam = document.getElementById(`edit-hit-team-${idx}`).value;
+        const newGuti = parseInt(document.getElementById(`edit-hit-guti-${idx}`).value) || 1;
+        const newRed = document.getElementById(`edit-hit-red-${idx}`).value === 'yes';
+
+        m.hits[idx].pointWinnerTeam = newTeam;
+        m.hits[idx].guti = newGuti;
+        m.hits[idx].gotRed = newRed;
+
+        recalculateCurrentGameFromHits();
+        m.commentary = `✏️ বোর্ড #${m.hits[idx].boardNo} স্কোর সংশোধন করা হয়েছে (${m.teamA} ${m.scoreA} - ${m.scoreB} ${m.teamB})`;
+
+        if (m.scoreA >= 29 || m.scoreB >= 29) {
+            completeSingleGameInSeries();
+        } else {
+            render();
+            renderLivePanel();
+            syncStateToCloud();
+        }
+    }
+
+    function deleteHitScoreRow(idx) {
+        const m = state.currentMatch;
+        if (!m || !m.hits || !m.hits[idx]) return;
+        const boardNo = m.hits[idx].boardNo || (idx + 1);
+        if (!confirm(`বোর্ড #${boardNo} এর স্কোর মুছে ফেলবেন?`)) return;
+
+        m.hits.splice(idx, 1);
+        if (m.rotationOrder && m.rotationOrder.length === 4) {
+            m.currentTurnIdx = (m.currentTurnIdx + 3) % 4;
+        }
+        recalculateCurrentGameFromHits();
+        m.commentary = `🗑️ বোর্ড #${boardNo} মুছে ফেলা হয়েছে। বর্তমান স্কোর: ${m.teamA} ${m.scoreA} - ${m.scoreB} ${m.teamB}`;
+
+        render();
+        renderLivePanel();
+        syncStateToCloud();
+    }
+
+    function undoLastHitScore() {
+        const m = state.currentMatch;
+        if (!m || !m.hits || m.hits.length === 0) {
+            alert("বাতিল করার মতো কোনো বোর্ড স্কোর নেই!");
+            return;
+        }
+        const currentGameNo = (m.gameScores ? m.gameScores.length : 0) + 1;
+        const lastIdx = m.hits.length - 1;
+        if ((m.hits[lastIdx].gameNo || 1) !== currentGameNo || m.isSettled) {
+            alert("পূর্বের সম্পন্ন হয়ে যাওয়া গেমের বোর্ড এখান থেকে বাতিল করা যাবে না!");
+            return;
+        }
+        deleteHitScoreRow(lastIdx);
+    }
+
+    function toggleDirectScoreAdjustBox() {
+        const box = document.getElementById('direct-score-adjust-box');
+        if (!box) return;
+        box.style.display = (box.style.display === 'none' || !box.style.display) ? 'block' : 'none';
+    }
+
+    function applyDirectScoreAdjustment() {
+        const m = state.currentMatch;
+        if (!m || !m.teamA || !m.teamB || m.isSettled) return;
+        const valA = Math.max(0, Math.min(29, parseInt(document.getElementById('direct-adj-scoreA').value) || 0));
+        const valB = Math.max(0, Math.min(29, parseInt(document.getElementById('direct-adj-scoreB').value) || 0));
+
+        m.scoreA = valA;
+        m.scoreB = valB;
+        m.commentary = `🔢 স্কোর সংশোধন: ${m.teamA} ${m.scoreA} - ${m.scoreB} ${m.teamB}`;
+
+        if (m.scoreA >= 29 || m.scoreB >= 29) {
+            completeSingleGameInSeries();
+        } else {
+            render();
+            renderLivePanel();
+            syncStateToCloud();
+            alert(`✅ স্কোর আপডেট হয়েছে: ${m.teamA} ${m.scoreA} - ${m.scoreB} ${m.teamB}`);
+        }
+    }
+
     function manualCompleteCurrentGame() {
         const m = state.currentMatch;
         if (!m.teamA || !m.teamB || m.isSettled) return;
@@ -4563,6 +4795,7 @@
         document.getElementById('admin-live-scoreA').innerText = m.scoreA;
         document.getElementById('admin-live-scoreB').innerText = m.scoreB;
         document.getElementById('admin-hit-count').innerText = (m.hits ? m.hits.length : 0) + 1;
+        renderAdminLiveHitsList();
 
         document.getElementById('res-sum-teamA').innerText = m.teamA || "টিম ১";
         document.getElementById('res-sum-teamB').innerText = m.teamB || "টিম ২";
