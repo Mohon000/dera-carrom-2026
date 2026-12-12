@@ -1701,6 +1701,7 @@
                         <span><span id="admin-live-nameB">টিম ২</span>: <span style="color:var(--accent);" id="admin-live-scoreB">0</span></span>
                     </div>
                     <div id="admin-games-history-strip" style="font-size:0.74rem; color:#93c5fd; margin-top:4px;"></div>
+                    <div id="admin-completed-games-running-editor" style="display:none; margin-top:8px; padding-top:8px; border-top:1px dashed rgba(147,197,253,0.45); text-align:left; background:rgba(15,23,42,0.85); padding:8px; border-radius:9px;"></div>
                     <div id="admin-auto-striker-info" style="font-size:0.78rem; color:#fca5a5; margin-top:4px;">⏸️ দল নির্ধারিত হয়নি</div>
                 </div>
 
@@ -3935,6 +3936,130 @@
         }
     }
 
+    function recalculateSeriesTotalsFromGameScores() {
+        const m = state.currentMatch;
+        if (!m || !m.teamA || !m.teamB) return;
+        const gs = Array.isArray(m.gameScores) ? m.gameScores : [];
+        let wonA = 0, wonB = 0, totA = 0, totB = 0;
+        const allArchivedHits = [];
+
+        gs.forEach((g, i) => {
+            g.gameNo = i + 1;
+            g.scoreA = capScoreAt29(g.scoreA);
+            g.scoreB = capScoreAt29(g.scoreB);
+            g.winner = g.scoreA > g.scoreB ? m.teamA : m.teamB;
+            totA += g.scoreA;
+            totB += g.scoreB;
+            if (g.scoreA > g.scoreB) wonA++;
+            else if (g.scoreB > g.scoreA) wonB++;
+
+            if (Array.isArray(g.hits)) {
+                g.hits.forEach(h => {
+                    h.gameNo = g.gameNo;
+                    allArchivedHits.push(h);
+                });
+            }
+        });
+
+        m.gamesWonA = wonA;
+        m.gamesWonB = wonB;
+        m.totalPtsA = totA;
+        m.totalPtsB = totB;
+        m.archivedGameHits = allArchivedHits;
+    }
+
+    function renderRunningCompletedGamesEditor() {
+        const box = document.getElementById('admin-completed-games-running-editor');
+        if (!box) return;
+        const m = state.currentMatch;
+        const gs = Array.isArray(m.gameScores) ? m.gameScores : [];
+
+        if (!m || !m.teamA || !m.teamB || gs.length === 0 || m.isSettled) {
+            box.style.display = 'none';
+            box.innerHTML = '';
+            return;
+        }
+
+        box.style.display = 'block';
+        box.innerHTML = `
+            <div style="font-size:0.74rem; font-weight:800; color:#fde68a; margin-bottom:6px;">
+                ✏️ সম্পন্ন হওয়া গেমের স্কোর এডিট করুন (রানিং ম্যাচ):
+            </div>
+            ${gs.map((g, idx) => `
+                <div style="background:#1e293b; border:1px solid #475569; border-radius:8px; padding:7px 8px; margin-bottom:6px; font-size:0.76rem; color:#f8fafc;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                        <div>
+                            <strong>গেম #${g.gameNo || (idx + 1)}:</strong>
+                            <span style="color:#fbbf24;">${escapeHtml(m.teamA)} ${g.scoreA}</span> -
+                            <span style="color:#38bdf8;">${g.scoreB} ${escapeHtml(m.teamB)}</span>
+                            <span style="font-size:0.68rem; color:#86efac;">(বিজয়ী: ${escapeHtml(g.winner || '')})</span>
+                        </div>
+                        <button type="button" onclick="toggleEditRunningGame(${idx})" style="background:#0284c7; color:#fff; border:none; padding:3px 8px; border-radius:6px; font-size:0.7rem; font-weight:700; cursor:pointer;">✏️ Edit গেম</button>
+                    </div>
+                    <div id="edit-running-game-row-${idx}" style="display:none; margin-top:7px; padding-top:7px; border-top:1px dashed #64748b;">
+                        <div class="m-2col" style="margin-bottom:6px;">
+                            <div>
+                                <label style="font-size:0.68rem; color:#e2e8f0;">${escapeHtml(m.teamA)} পয়েন্ট:</label>
+                                <input type="number" id="run-game-scoreA-${idx}" value="${g.scoreA}" min="0" max="29" style="padding:4px 6px; font-size:0.76rem; color:#0f172a; background:#fff;">
+                            </div>
+                            <div>
+                                <label style="font-size:0.68rem; color:#e2e8f0;">${escapeHtml(m.teamB)} পয়েন্ট:</label>
+                                <input type="number" id="run-game-scoreB-${idx}" value="${g.scoreB}" min="0" max="29" style="padding:4px 6px; font-size:0.76rem; color:#0f172a; background:#fff;">
+                            </div>
+                        </div>
+                        <div style="display:flex; gap:5px;">
+                            <button type="button" onclick="saveEditedRunningGame(${idx})" style="flex:1; background:#16a34a; color:#fff; border:none; padding:5px; border-radius:6px; font-size:0.74rem; font-weight:700; cursor:pointer;">💾 গেম স্কোর সেভ</button>
+                            <button type="button" onclick="toggleEditRunningGame(${idx})" style="background:#64748b; color:#fff; border:none; padding:5px 8px; border-radius:6px; font-size:0.74rem; font-weight:700; cursor:pointer;">বাতিল</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('')}
+        `;
+    }
+
+    function toggleEditRunningGame(idx) {
+        const el = document.getElementById(`edit-running-game-row-${idx}`);
+        if (!el) return;
+        el.style.display = (el.style.display === 'none' || !el.style.display) ? 'block' : 'none';
+    }
+
+    function saveEditedRunningGame(idx) {
+        const m = state.currentMatch;
+        if (!m || !Array.isArray(m.gameScores) || !m.gameScores[idx]) return;
+
+        const newA = capScoreAt29(parseInt(document.getElementById(`run-game-scoreA-${idx}`).value) || 0);
+        const newB = capScoreAt29(parseInt(document.getElementById(`run-game-scoreB-${idx}`).value) || 0);
+
+        if (newA === newB) {
+            alert("একটি গেমে দুই দলের পয়েন্ট সমান হতে পারবে না!");
+            return;
+        }
+
+        m.gameScores[idx].scoreA = newA;
+        m.gameScores[idx].scoreB = newB;
+        m.gameScores[idx].winner = newA > newB ? m.teamA : m.teamB;
+
+        recalculateSeriesTotalsFromGameScores();
+
+        const roundType = m.roundType || "robin";
+        const isRobin = roundType === "robin";
+        const shouldEndSeries = isRobin
+            ? (m.gameScores.length >= 3)
+            : (m.gamesWonA >= 2 || m.gamesWonB >= 2 || m.gameScores.length >= 3);
+
+        if (shouldEndSeries) {
+            m.hits = [...(m.archivedGameHits || [])];
+            settleMatchAndPushToPointsTable();
+        } else {
+            const nextGameNo = m.gameScores.length + 1;
+            m.commentary = `✏️ গেম #${idx + 1} স্কোর সংশোধন (${m.teamA} ${newA} - ${newB} ${m.teamB})! সিরিজ: ${m.teamA} ${m.gamesWonA} - ${m.gamesWonB} ${m.teamB}। এখন গেম #${nextGameNo} চলছে।`;
+            render();
+            renderLivePanel();
+            syncStateToCloud();
+            alert(`✅ গেম #${idx + 1} এর স্কোর ও সিরিজ ফলাফল আপডেট হয়েছে!`);
+        }
+    }
+
     function recalculateCurrentGameFromHits() {
         const m = state.currentMatch;
         if (!m || !m.teamA || !m.teamB) return;
@@ -4948,6 +5073,7 @@
         document.getElementById('admin-live-scoreA').innerText = m.scoreA;
         document.getElementById('admin-live-scoreB').innerText = m.scoreB;
         document.getElementById('admin-hit-count').innerText = (m.hits ? m.hits.length : 0) + 1;
+        renderRunningCompletedGamesEditor();
         renderAdminLiveHitsList();
 
         document.getElementById('res-sum-teamA').innerText = m.teamA || "টিম ১";
