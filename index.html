@@ -1607,14 +1607,7 @@
                     <button type="button" onclick="openDailyDbModal()" style="background:var(--brand-blue); color:#fff; border:none; padding:4px 10px; border-radius:8px; font-size:0.76rem; font-weight:700; cursor:pointer; font-family:inherit;">📆 ডাটাবেজ</button>
                 </div>
             </div>
-
-            <!-- Live Lottery & Round Visibility Control -->
-            <div class="admin-section-card" style="border-color:#f59e0b; background:#fffbeb;">
-                <h3>🎲 লাইভ লটারি ড্র ও রাউন্ড ভিজিবিলিটি</h3>
-                <div style="font-size:0.78rem; color:#475569; margin-bottom:6px; font-weight:700;">
-                    ভিউয়ারদের "📅 শিডিউল" বাটনে কোন পর্ব দেখাবে তা টিক দিয়ে নির্ধারণ করুন:
-                </div>
-                <div class="round-chk-row">
+<div class="round-chk-row">
                     <label class="round-chk-label">
                         <input type="checkbox" id="chk-vis-robin" onchange="updateLiveRoundVisibility()">
                         <span>রবিন রাউন্ড</span>
@@ -1977,7 +1970,14 @@
                 <div id="followers-list-box" style="margin-top:6px; display:flex; flex-wrap:wrap; gap:4px;"></div>
             </div>
         </div>
-    </div>
+    
+            <!-- Live Lottery & Round Visibility Control -->
+            <div class="admin-section-card" style="border-color:#f59e0b; background:#fffbeb;">
+                <h3>🎲 লাইভ লটারি ড্র ও রাউন্ড ভিজিবিলিটি</h3>
+                <div style="font-size:0.78rem; color:#475569; margin-bottom:6px; font-weight:700;">
+                    ভিউয়ারদের "📅 শিডিউল" বাটনে কোন পর্ব দেখাবে তা টিক দিয়ে নির্ধারণ করুন:
+                </div>
+        </div>
 
     <!-- Bottom Native Mobile App Navigation Bar -->
     <nav class="bottom-nav">
