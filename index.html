@@ -2775,7 +2775,7 @@
                         <div style="font-size:0.72rem; color:#64748b;">📅 ${escapeHtml(m.date)} • ⏰ ${escapeHtml(m.slot)}</div>
                     </div>
                     <div style="display:flex; gap:4px; flex-shrink:0;">
-                        <button type="button" onclick="toggleEditPublishedSchedule(${m.id})" style="background:#0284c7; color:#fff; border:none; padding:4px 8px; border-radius:6px; font-weight:700; cursor:pointer;">✏️ এডিট</button>
+                        <button type="button" onclick="toggleEditPublishedSchedule(${m.id})" style="background:#0284c7; color:#fff; border:none; padding:4px 8px; border-radius:6px; font-weight:700; cursor:pointer;">✏️ Edit</button>
                         <button type="button" onclick="deletePublishedScheduleMatch(${m.id})" style="background:#dc2626; color:#fff; border:none; padding:4px 8px; border-radius:6px; font-weight:700; cursor:pointer;">✕</button>
                     </div>
                 </div>
@@ -3824,6 +3824,7 @@
         state.currentMatch.totalPtsA = 0;
         state.currentMatch.totalPtsB = 0;
         state.currentMatch.gameScores = [];
+        state.currentMatch.archivedGameHits = [];
         state.currentMatch.rotationOrder = [];
         state.currentMatch.currentTurnIdx = 0;
         state.currentMatch.hits = [];
@@ -3859,7 +3860,7 @@
         }
 
         const gameNo = (m.gameScores ? m.gameScores.length : 0) + 1;
-        const boardNo = m.hits.length + 1;
+        const boardNo = (m.hits ? m.hits.length : 0) + 1;
         m.hits.push({
             boardNo,
             gameNo,
@@ -3870,7 +3871,7 @@
             guti: selectedGutiCount,
             gotRed: redStatus === 'yes',
             points: hitPoints,
-            label: `গেম ${gameNo} • #${boardNo}: ${pointWinnerTeamName} +${hitPoints}${redStatus === 'yes' ? ' (রেড)' : ''}`
+            label: `বোর্ড #${boardNo}: ${pointWinnerTeamName} +${hitPoints}${redStatus === 'yes' ? ' (রেড)' : ''}`
         });
 
         m.currentTurnIdx = (m.currentTurnIdx + 1) % 4;
@@ -3888,16 +3889,21 @@
     function completeSingleGameInSeries() {
         const m = state.currentMatch;
         if (!m.gameScores) m.gameScores = [];
+        if (!m.archivedGameHits) m.archivedGameHits = [];
         const gameNo = m.gameScores.length + 1;
         const gScoreA = capScoreAt29(m.scoreA);
         const gScoreB = capScoreAt29(m.scoreB);
         const gameWinner = gScoreA > gScoreB ? m.teamA : m.teamB;
 
+        const currentGameHits = (m.hits || []).filter(h => (h.gameNo || gameNo) === gameNo);
+        m.archivedGameHits.push(...currentGameHits);
+
         m.gameScores.push({
             gameNo,
             scoreA: gScoreA,
             scoreB: gScoreB,
-            winner: gameWinner
+            winner: gameWinner,
+            hits: JSON.parse(JSON.stringify(currentGameHits))
         });
 
         m.totalPtsA = (m.totalPtsA || 0) + gScoreA;
@@ -3917,13 +3923,15 @@
             : (m.gamesWonA >= 2 || m.gamesWonB >= 2 || m.gameScores.length >= 3);
 
         if (shouldEndSeries) {
+            m.hits = [...m.archivedGameHits];
             settleMatchAndPushToPointsTable();
         } else {
             const nextGameNo = m.gameScores.length + 1;
             m.scoreA = 0;
             m.scoreB = 0;
-            m.commentary = `🏅 গেম #${gameNo} সমাপ্ত (${gameWinner} জয়ী: ${gScoreA}-${gScoreB})! সিরিজ স্কোর: ${m.teamA} ${m.gamesWonA} - ${m.gamesWonB} ${m.teamB}। এখন গেম #${nextGameNo} শুরু হবে!`;
-            broadcastPushNotification(`🏅 গেম #${gameNo} জয়ী: ${gameWinner} (${gScoreA}-${gScoreB})! সিরিজ: ${m.teamA} ${m.gamesWonA} - ${m.gamesWonB} ${m.teamB}। গেম #${nextGameNo} শুরু হচ্ছে!`);
+            m.hits = [];
+            m.commentary = `🏅 গেম #${gameNo} সমাপ্ত (${gameWinner} জয়ী: ${gScoreA}-${gScoreB})! এখন গেম #${nextGameNo} বোর্ড #১ থেকে শুরু হচ্ছে!`;
+            broadcastPushNotification(`🏅 গেম #${gameNo} জয়ী: ${gameWinner} (${gScoreA}-${gScoreB})! গেম #${nextGameNo} বোর্ড #১ থেকে শুরু হচ্ছে!`);
         }
     }
 
@@ -3933,19 +3941,16 @@
         const currentGameNo = (m.gameScores ? m.gameScores.length : 0) + 1;
         const hits = Array.isArray(m.hits) ? m.hits : [];
 
-        // Re-index boardNo sequentially and recalculate current game's scoreA & scoreB
         let newScoreA = 0;
         let newScoreB = 0;
         hits.forEach((h, idx) => {
             h.boardNo = idx + 1;
-            const gNo = h.gameNo || 1;
+            h.gameNo = currentGameNo;
             const pts = (Number(h.guti) || 0) + (h.gotRed ? 5 : 0);
             h.points = pts;
-            h.label = `গেম ${gNo} • #${h.boardNo}: ${h.pointWinnerTeam} +${pts}${h.gotRed ? ' (রেড)' : ''}`;
-            if (gNo === currentGameNo) {
-                if (h.pointWinnerTeam === m.teamA) newScoreA += pts;
-                else if (h.pointWinnerTeam === m.teamB) newScoreB += pts;
-            }
+            h.label = `বোর্ড #${h.boardNo}: ${h.pointWinnerTeam} +${pts}${h.gotRed ? ' (রেড)' : ''}`;
+            if (h.pointWinnerTeam === m.teamA) newScoreA += pts;
+            else if (h.pointWinnerTeam === m.teamB) newScoreB += pts;
         });
 
         m.scoreA = newScoreA;
@@ -4004,7 +4009,7 @@
                         </div>
                         ${isCurrentGame ? `
                         <div style="display:flex; gap:4px; flex-shrink:0;">
-                            <button type="button" onclick="toggleEditHitRow(${idx})" style="background:#0284c7; color:#fff; border:none; padding:4px 8px; border-radius:6px; font-size:0.72rem; font-weight:700; cursor:pointer;">✏️ এডিট</button>
+                            <button type="button" onclick="toggleEditHitRow(${idx})" style="background:#0284c7; color:#fff; border:none; padding:4px 8px; border-radius:6px; font-size:0.72rem; font-weight:700; cursor:pointer;">✏️ Edit</button>
                             <button type="button" onclick="deleteHitScoreRow(${idx})" style="background:#dc2626; color:#fff; border:none; padding:4px 8px; border-radius:6px; font-size:0.72rem; font-weight:700; cursor:pointer;">✕</button>
                         </div>` : `<span style="font-size:0.68rem; color:#64748b;">সম্পন্ন গেম</span>`}
                     </div>
@@ -4153,14 +4158,19 @@
                 alert("চলমান গেমে দুই দলের পয়েন্ট সমান! আগে চলমান গেমটির ফলাফল নির্ধারণ করুন।");
                 return;
             }
+            if (!m.archivedGameHits) m.archivedGameHits = [];
+            const gNo = m.gameScores.length + 1;
+            const currentGameHits = (m.hits || []).map(h => ({ ...h, gameNo: gNo }));
+            m.archivedGameHits.push(...currentGameHits);
             const gScoreA = capScoreAt29(m.scoreA);
             const gScoreB = capScoreAt29(m.scoreB);
             const gameWinner = gScoreA > gScoreB ? m.teamA : m.teamB;
             m.gameScores.push({
-                gameNo: m.gameScores.length + 1,
+                gameNo: gNo,
                 scoreA: gScoreA,
                 scoreB: gScoreB,
-                winner: gameWinner
+                winner: gameWinner,
+                hits: JSON.parse(JSON.stringify(currentGameHits))
             });
             m.totalPtsA = (m.totalPtsA || 0) + gScoreA;
             m.totalPtsB = (m.totalPtsB || 0) + gScoreB;
@@ -4168,6 +4178,9 @@
             else m.gamesWonB = (m.gamesWonB || 0) + 1;
             m.scoreA = 0;
             m.scoreB = 0;
+            m.hits = [...m.archivedGameHits];
+        } else if (m.archivedGameHits && m.archivedGameHits.length > 0) {
+            m.hits = [...m.archivedGameHits];
         }
 
         if ((m.gamesWonA || 0) === (m.gamesWonB || 0)) {
@@ -4281,6 +4294,75 @@
         state.completedMatches = state.completedMatches.filter(item => item.id !== matchId);
         render();
         syncStateToCloud();
+    }
+
+    function toggleEditCompletedMatch(matchId) {
+        const box = document.getElementById(`edit-comp-box-${matchId}`);
+        if (!box) return;
+        box.style.display = (box.style.display === 'none' || !box.style.display) ? 'block' : 'none';
+    }
+
+    function saveEditedCompletedMatch(matchId) {
+        const idx = state.completedMatches.findIndex(item => item.id === matchId);
+        if (idx === -1) return;
+        const match = state.completedMatches[idx];
+
+        const newRound = document.getElementById(`edit-comp-round-${matchId}`).value;
+        const g1A = capScoreAt29(parseInt(document.getElementById(`edit-comp-g1A-${matchId}`).value) || 0);
+        const g1B = capScoreAt29(parseInt(document.getElementById(`edit-comp-g1B-${matchId}`).value) || 0);
+        const g2A = capScoreAt29(parseInt(document.getElementById(`edit-comp-g2A-${matchId}`).value) || 0);
+        const g2B = capScoreAt29(parseInt(document.getElementById(`edit-comp-g2B-${matchId}`).value) || 0);
+        const g3AVal = document.getElementById(`edit-comp-g3A-${matchId}`).value.trim();
+        const g3BVal = document.getElementById(`edit-comp-g3B-${matchId}`).value.trim();
+
+        const existingGames = match.gameScores || [];
+        const newGameScores = [
+            { gameNo: 1, scoreA: g1A, scoreB: g1B, winner: g1A > g1B ? match.teamA : match.teamB, hits: (existingGames[0] && existingGames[0].hits) || [] },
+            { gameNo: 2, scoreA: g2A, scoreB: g2B, winner: g2A > g2B ? match.teamA : match.teamB, hits: (existingGames[1] && existingGames[1].hits) || [] }
+        ];
+
+        if (g3AVal !== "" || g3BVal !== "") {
+            const g3A = capScoreAt29(parseInt(g3AVal) || 0);
+            const g3B = capScoreAt29(parseInt(g3BVal) || 0);
+            newGameScores.push({ gameNo: 3, scoreA: g3A, scoreB: g3B, winner: g3A > g3B ? match.teamA : match.teamB, hits: (existingGames[2] && existingGames[2].hits) || [] });
+        }
+
+        let gamesWonA = 0;
+        let gamesWonB = 0;
+        let totalPtsA = 0;
+        let totalPtsB = 0;
+        newGameScores.forEach(g => {
+            totalPtsA += g.scoreA;
+            totalPtsB += g.scoreB;
+            if (g.scoreA > g.scoreB) gamesWonA++;
+            else if (g.scoreB > g.scoreA) gamesWonB++;
+        });
+
+        if (gamesWonA === gamesWonB) {
+            alert("দুই দলের জয়ী গেম সংখ্যা সমান হতে পারবে না! (যেমন ২-১ বা ২-০ হতে হবে)");
+            return;
+        }
+
+        const newWinner = gamesWonA > gamesWonB ? match.teamA : match.teamB;
+        match.roundType = newRound;
+        match.gameScores = newGameScores;
+        match.scoreA = gamesWonA;
+        match.scoreB = gamesWonB;
+        match.gamesWonA = gamesWonA;
+        match.gamesWonB = gamesWonB;
+        match.totalPtsA = totalPtsA;
+        match.totalPtsB = totalPtsB;
+        match.winner = newWinner;
+        match.ytUrl = document.getElementById(`edit-comp-yt-${matchId}`).value.trim();
+        match.fbUrl = document.getElementById(`edit-comp-fb-${matchId}`).value.trim();
+
+        if (newRound === "sf1" || newRound === "sf2" || newRound === "final") {
+            applyKnockoutMatchResult(newRound, match.teamA, match.teamB, gamesWonA, gamesWonB);
+        }
+
+        render();
+        syncStateToCloud();
+        alert(`✅ ${match.teamA} vs ${match.teamB} ম্যাচের তথ্য ও পয়েন্ট টেবিল আপডেট হয়েছে!`);
     }
 
     function settleMatchAndPushToPointsTable() {
@@ -4719,12 +4801,83 @@
         }).join('');
 
         if (adminManageEl) {
-            adminManageEl.innerHTML = state.completedMatches.map(match => `
-                <div style="display:flex; justify-content:space-between; align-items:center; background:#f8fafc; padding:8px 10px; border-radius:8px; border:1px solid #cbd5e1; margin-bottom:6px; font-size:0.8rem;">
-                    <span><strong>[${getRoundLabelBangla(match.roundType || 'robin')}]</strong> ${match.teamA} (${match.scoreA}) - (${match.scoreB}) ${match.teamB}</span>
-                    <button type="button" onclick="deleteCompletedMatch(${match.id})" style="background:#dc2626; color:#fff; border:none; padding:4px 8px; border-radius:6px; font-weight:700;">✕</button>
+            adminManageEl.innerHTML = state.completedMatches.map(match => {
+                const rType = match.roundType || 'robin';
+                const gs = (match.gameScores && match.gameScores.length > 0) ? match.gameScores : [
+                    { gameNo: 1, scoreA: match.scoreA > match.scoreB ? 29 : 15, scoreB: match.scoreB > match.scoreA ? 29 : 15 },
+                    { gameNo: 2, scoreA: match.scoreA > match.scoreB ? 29 : 18, scoreB: match.scoreB > match.scoreA ? 29 : 18 }
+                ];
+                const g1 = gs[0] || { scoreA: 0, scoreB: 0 };
+                const g2 = gs[1] || { scoreA: 0, scoreB: 0 };
+                const g3 = gs[2] || { scoreA: '', scoreB: '' };
+
+                return `
+                <div style="background:#f8fafc; padding:9px 10px; border-radius:10px; border:1px solid #cbd5e1; margin-bottom:8px; font-size:0.8rem;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                        <div>
+                            <span style="background:#e0e7ff; color:#1e3a8a; padding:1px 6px; border-radius:6px; font-size:0.7rem; font-weight:800;">${getRoundLabelBangla(rType)}</span>
+                            <strong style="display:block; margin-top:2px; color:#0f172a;">${escapeHtml(match.teamA)} (${match.scoreA}) - (${match.scoreB}) ${escapeHtml(match.teamB)}</strong>
+                            <span style="font-size:0.7rem; color:#64748b;">📅 ${escapeHtml(match.date || '')} • বিজয়ী: ${escapeHtml(match.winner || '')}</span>
+                        </div>
+                        <div style="display:flex; gap:4px; flex-shrink:0;">
+                            <button type="button" onclick="toggleEditCompletedMatch(${match.id})" style="background:#0284c7; color:#fff; border:none; padding:5px 9px; border-radius:6px; font-size:0.74rem; font-weight:700; cursor:pointer;">✏️ Edit</button>
+                            <button type="button" onclick="deleteCompletedMatch(${match.id})" style="background:#dc2626; color:#fff; border:none; padding:5px 8px; border-radius:6px; font-size:0.74rem; font-weight:700; cursor:pointer;">✕</button>
+                        </div>
+                    </div>
+
+                    <div id="edit-comp-box-${match.id}" style="display:none; margin-top:8px; padding-top:8px; border-top:1px dashed #94a3b8; background:#fff; padding:9px; border-radius:8px;">
+                        <div style="margin-bottom:6px;">
+                            <label style="font-size:0.72rem; font-weight:700; color:#334155;">ম্যাচের পর্ব:</label>
+                            <select id="edit-comp-round-${match.id}" style="padding:5px; font-size:0.76rem;">
+                                <option value="robin" ${rType === 'robin' ? 'selected' : ''}>রবিন রাউন্ড</option>
+                                <option value="sf1" ${rType === 'sf1' ? 'selected' : ''}>১ম সেমিফাইনাল</option>
+                                <option value="sf2" ${rType === 'sf2' ? 'selected' : ''}>২য় সেমিফাইনাল</option>
+                                <option value="final" ${rType === 'final' ? 'selected' : ''}>গ্র্যান্ড ফাইনাল</option>
+                            </select>
+                        </div>
+                        <div style="font-size:0.72rem; font-weight:700; color:#1e3a8a; margin-bottom:4px;">প্রতি গেমের পয়েন্ট (${escapeHtml(match.teamA)} vs ${escapeHtml(match.teamB)}):</div>
+                        <div class="m-2col" style="margin-bottom:5px;">
+                            <div>
+                                <label style="font-size:0.68rem;">গেম ১ (${escapeHtml(match.teamA)}):</label>
+                                <input type="number" id="edit-comp-g1A-${match.id}" value="${g1.scoreA}" min="0" max="29" style="padding:5px; font-size:0.76rem;">
+                            </div>
+                            <div>
+                                <label style="font-size:0.68rem;">গেম ১ (${escapeHtml(match.teamB)}):</label>
+                                <input type="number" id="edit-comp-g1B-${match.id}" value="${g1.scoreB}" min="0" max="29" style="padding:5px; font-size:0.76rem;">
+                            </div>
+                        </div>
+                        <div class="m-2col" style="margin-bottom:5px;">
+                            <div>
+                                <label style="font-size:0.68rem;">গেম ২ (${escapeHtml(match.teamA)}):</label>
+                                <input type="number" id="edit-comp-g2A-${match.id}" value="${g2.scoreA}" min="0" max="29" style="padding:5px; font-size:0.76rem;">
+                            </div>
+                            <div>
+                                <label style="font-size:0.68rem;">গেম ২ (${escapeHtml(match.teamB)}):</label>
+                                <input type="number" id="edit-comp-g2B-${match.id}" value="${g2.scoreB}" min="0" max="29" style="padding:5px; font-size:0.76rem;">
+                            </div>
+                        </div>
+                        <div class="m-2col" style="margin-bottom:6px;">
+                            <div>
+                                <label style="font-size:0.68rem;">গেম ৩ (${escapeHtml(match.teamA)} - ঐচ্ছিক):</label>
+                                <input type="number" id="edit-comp-g3A-${match.id}" value="${g3.scoreA !== '' && g3.scoreA !== undefined ? g3.scoreA : ''}" min="0" max="29" placeholder="ঐচ্ছিক" style="padding:5px; font-size:0.76rem;">
+                            </div>
+                            <div>
+                                <label style="font-size:0.68rem;">গেম ৩ (${escapeHtml(match.teamB)} - ঐচ্ছিক):</label>
+                                <input type="number" id="edit-comp-g3B-${match.id}" value="${g3.scoreB !== '' && g3.scoreB !== undefined ? g3.scoreB : ''}" min="0" max="29" placeholder="ঐচ্ছিক" style="padding:5px; font-size:0.76rem;">
+                            </div>
+                        </div>
+                        <div class="m-2col" style="margin-bottom:6px;">
+                            <input type="text" id="edit-comp-yt-${match.id}" value="${escapeHtml(match.ytUrl || '')}" placeholder="YouTube লিংক" style="padding:5px; font-size:0.74rem;">
+                            <input type="text" id="edit-comp-fb-${match.id}" value="${escapeHtml(match.fbUrl || '')}" placeholder="Facebook লিংক" style="padding:5px; font-size:0.74rem;">
+                        </div>
+                        <div style="display:flex; gap:6px;">
+                            <button type="button" onclick="saveEditedCompletedMatch(${match.id})" style="flex:1; background:#16a34a; color:#fff; border:none; padding:6px; border-radius:6px; font-weight:700; cursor:pointer; font-size:0.76rem;">💾 পরিবর্তন সেভ করুন</button>
+                            <button type="button" onclick="toggleEditCompletedMatch(${match.id})" style="background:#64748b; color:#fff; border:none; padding:6px 10px; border-radius:6px; font-weight:700; cursor:pointer; font-size:0.76rem;">বাতিল</button>
+                        </div>
+                    </div>
                 </div>
-            `).join('');
+                `;
+            }).join('');
         }
     }
 
@@ -5110,7 +5263,7 @@
                                 <div style="font-size:0.7rem; color:#64748b;">🕒 ${escapeHtml(n.time || '')}</div>
                             </div>
                             <div style="display:flex; gap:4px; flex-shrink:0;">
-                                <button type="button" onclick="toggleEditNotice(${idx})" style="background:#0284c7; color:#fff; border:none; padding:4px 8px; border-radius:6px; font-weight:700; cursor:pointer;">✏️ এডিট</button>
+                                <button type="button" onclick="toggleEditNotice(${idx})" style="background:#0284c7; color:#fff; border:none; padding:4px 8px; border-radius:6px; font-weight:700; cursor:pointer;">✏️ Edit</button>
                                 <button type="button" onclick="deleteNoticeItem(${idx})" style="background:#dc2626; color:#fff; border:none; padding:4px 8px; border-radius:6px; font-weight:700; cursor:pointer;">🗑️ ডিলিট</button>
                             </div>
                         </div>
@@ -5141,7 +5294,7 @@
                         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px;">
                             <div style="font-weight:600; color:#0f172a;"><strong>#${idx + 1}.</strong> ${escapeHtml(r.text)}</div>
                             <div style="display:flex; gap:4px; flex-shrink:0;">
-                                <button type="button" onclick="toggleEditRule(${idx})" style="background:#0284c7; color:#fff; border:none; padding:4px 8px; border-radius:6px; font-weight:700; cursor:pointer;">✏️ এডিট</button>
+                                <button type="button" onclick="toggleEditRule(${idx})" style="background:#0284c7; color:#fff; border:none; padding:4px 8px; border-radius:6px; font-weight:700; cursor:pointer;">✏️ Edit</button>
                                 <button type="button" onclick="deleteRuleItem(${idx})" style="background:#dc2626; color:#fff; border:none; padding:4px 8px; border-radius:6px; font-weight:700; cursor:pointer;">🗑️ ডিলিট</button>
                             </div>
                         </div>
