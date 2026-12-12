@@ -1446,65 +1446,12 @@
         <!-- VISITOR MAIN PANEL -->
         <div id="visitor-panel" class="panel active">
             
-            <!-- 1. Today's / Active Match Card -->
+            <!-- 1. Home Section (Scoreboard First, Then Today's Scheduled Matches) -->
             <div id="home-section">
-                <div class="hero-match-card">
-                    <div class="match-card-top">
-                        <span class="match-stage-pill" id="v-banner-heading">🎯 টুর্নামেন্ট ড্যাশবোর্ড</span>
-                        <span class="match-time-pill" id="v-match-time" style="display:none;"></span>
-                    </div>
-
-                    <!-- Standby Box when no match is active -->
-                    <div id="v-standby-match-box" class="standby-box">
-                        <h3>⏳ এখনো কোনো খেলা শুরু হয়নি</h3>
-                        <p>খেলার সময়সূচি ও অংশগ্রহণকারী দল নির্ধারিত হলে এখানে জানানো হবে।</p>
-                    </div>
-
-                    <!-- Active Side-by-Side VS Matchup -->
-                    <div id="v-active-matchup" style="display:none;">
-                        <div class="mobile-vs-grid">
-                            <!-- Team A -->
-                            <div class="m-team-col">
-                                <div class="m-avatars-pair">
-                                    <div class="m-player-unit">
-                                        <img src="" id="v-pA1" alt="P1">
-                                        <span id="v-pA1-name">খেলোয়াড় ১</span>
-                                    </div>
-                                    <div class="m-player-unit">
-                                        <img src="" id="v-pA2" alt="P2">
-                                        <span id="v-pA2-name">খেলোয়াড় ২</span>
-                                    </div>
-                                </div>
-                                <div class="m-team-pill" id="v-teamA">দল ১</div>
-                            </div>
-
-                            <!-- Center VS -->
-                            <div class="m-vs-badge">VS</div>
-
-                            <!-- Team B -->
-                            <div class="m-team-col">
-                                <div class="m-avatars-pair">
-                                    <div class="m-player-unit">
-                                        <img src="" id="v-pB1" alt="P1">
-                                        <span id="v-pB1-name">খেলোয়াড় ১</span>
-                                    </div>
-                                    <div class="m-player-unit">
-                                        <img src="" id="v-pB2" alt="P2">
-                                        <span id="v-pB2-name">খেলোয়াড় ২</span>
-                                    </div>
-                                </div>
-                                <div class="m-team-pill" id="v-teamB">দল ২</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div id="live-badge-container"></div>
-                </div>
-
                 <!-- Live Scoreboard Directly on Home Page -->
-                <div class="m-scoreboard" id="home-live-scoreboard" style="margin-top: 10px; margin-bottom: 12px;">
+                <div class="m-scoreboard" id="home-live-scoreboard" style="margin-top: 4px; margin-bottom: 12px;">
                     <div class="m-sb-top">
-                        <span id="sb-match-stage-title">🏆 লাইভ স্কোরকার্ড</span>
+                        <span id="sb-match-stage-title">📊 স্কোরবোর্ড • <span id="sb-stage-sublabel">রবিন রাউন্ড</span></span>
                         <div style="display:flex; align-items:center; gap:6px;">
                             <span id="sb-current-striker-badge" style="background:rgba(0,0,0,0.4); padding:2px 8px; border-radius:10px;">স্ট্রাইক #১</span>
                             <button type="button" class="fullscreen-btn" id="sb-fullscreen-btn" onclick="toggleScoreboardFullscreen()" title="ফুল স্ক্রিন">⛶ ফুল স্ক্রিন</button>
@@ -2007,11 +1954,20 @@
                 <div id="admin-video-links-manage"></div>
             </div>
 
-            <!-- 8. Notice & Password -->
+            <!-- 8. Notice, Rules & Password -->
             <div class="admin-section-card">
-                <h3>📢 নোটিশ ও পাসওয়ার্ড</h3>
+                <h3>📢 নোটিশ বোর্ড ও নিয়মাবলী ম্যানেজমেন্ট</h3>
                 <textarea id="notice-input" rows="2" placeholder="জরুরি নোটিশ লিখুন..." style="margin-bottom:8px;"></textarea>
-                <button class="m-btn" style="background:#dc2626; margin-bottom:14px;" onclick="postNotice()">নোটিশ প্রকাশ করুন</button>
+                <button class="m-btn" style="background:#dc2626; margin-bottom:10px;" onclick="postNotice()">নোটিশ প্রকাশ করুন</button>
+                <div id="admin-notices-manage-list" style="margin-bottom:14px;"></div>
+
+                <hr style="border:none; border-top:1.5px solid #e2e8f0; margin:12px 0;">
+                <h4 style="margin:0 0 8px 0; font-size:0.94rem; color:#1e3a8a;">📜 খেলার নিয়মাবলী যুক্ত / এডিট / ডিলিট</h4>
+                <textarea id="rule-input" rows="2" placeholder="নতুন নিয়মাবলী লিখুন..." style="margin-bottom:8px;"></textarea>
+                <button type="button" class="m-btn" style="background:#1e3a8a; margin-bottom:10px;" onclick="addRuleItem()">➕ নিয়মাবলী যুক্ত করুন</button>
+                <div id="admin-rules-manage-list" style="margin-bottom:14px;"></div>
+
+                <hr style="border:none; border-top:1.5px solid #e2e8f0; margin:12px 0;">
 
                 <div class="m-2col">
                     <input type="password" id="new-admin-password" placeholder="নতুন পাসওয়ার্ড">
@@ -2059,18 +2015,7 @@
             <h3>📜 ডেরা ক্যারাম টুর্নামেন্ট ২০২৬ — নিয়মাবলী</h3>
             <button type="button" class="modal-x" onclick="closeRulesModal()">✕</button>
         </div>
-        <div class="modal-content-scroll" style="background:#f8fafc;">
-            <div class="rules-list-box">
-                <ol style="margin:0; padding-left:18px;">
-                    <li><strong>ম্যাচ ও গেম ফরম্যাট:</strong> প্রতিটি গেম ২৯ পয়েন্টের টার্গেটে খেলা হয়। রবিন রাউন্ডে ৩টি গেমের পয়েন্ট ও ফলাফলের ভিত্তিতে পয়েন্ট টেবিল ও রান রেট (NRR) নির্ধারিত হয় এবং নকআউট পর্বে বেস্ট-অফ-থ্রি (২ গেম জয়ী) নিয়মে ফলাফল নির্ধারিত হয়।</li>
-                    <li><strong>পয়েন্ট ও রেড (কুইন) নিয়ম:</strong> প্রতিপক্ষের অবশিষ্ট গুটির সংখ্যার সমান পয়েন্ট (১–৯) পাওয়া যায়। বোর্ডে রেড (কুইন) পকেটে নিলে অতিরিক্ত <strong>+৫ পয়েন্ট</strong> যোগ হয়।</li>
-                    <li><strong>স্ট্রাইক রোটেশন:</strong> নির্ধারিত ক্রম অনুযায়ী (১ → ২ → ৩ → ৪) খেলোয়াড়দের স্ট্রাইক পরিবর্তিত হয় এবং প্রতিটি বোর্ড শেষে লাইভ স্কোরবোর্ডে আপডেট করা হয়।</li>
-                    <li><strong>পয়েন্ট টেবিল ও NRR:</strong> জয়ে ২ পয়েন্ট এবং হারে ০ পয়েন্ট। পয়েন্ট সমান হলে নেট রান রেট/মার্জিন (NRR) অনুযায়ী র‍্যাংকিং নির্ধারণ করা হয়।</li>
-                    <li><strong>নকআউট যোগ্যতা:</strong> রবিন রাউন্ড শেষে পয়েন্ট টেবিলের শীর্ষ ৪টি দল সেমিফাইনালে উঠে (১ম বনাম ৪র্থ এবং ২য় বনাম ৩য়)। সেমিফাইনালের বিজয়ী দুই দল গ্র্যান্ড ফাইনালে মুখোমুখি হবে।</li>
-                    <li><strong>আচরণ ও শৃঙ্খলা:</strong> আম্পায়ার ও টুর্নামেন্ট কমিটির সিদ্ধান্তই চূড়ান্ত। অখেলোয়াড়সুলভ আচরণ করলে সংশ্লিষ্ট দল বা খেলোয়াড়ের বিরুদ্ধে ব্যবস্থা নেওয়া হবে।</li>
-                </ol>
-            </div>
-        </div>
+        <div class="modal-content-scroll" id="rules-modal-body" style="background:#f8fafc;"></div>
     </div>
 </div>
 
@@ -2379,6 +2324,14 @@
         followers: [],
         notices: [],
         posts: [],
+        rules: [
+            { id: 1, text: "ম্যাচ ও গেম ফরম্যাট: প্রতিটি গেম ২৯ পয়েন্টের টার্গেটে খেলা হয়। রবিন রাউন্ডে ৩টি গেমের পয়েন্ট ও ফলাফলের ভিত্তিতে পয়েন্ট টেবিল ও রান রেট (NRR) নির্ধারিত হয় এবং নকআউট পর্বে বেস্ট-অফ-থ্রি (২ গেম জয়ী) নিয়মে ফলাফল নির্ধারিত হয়।" },
+            { id: 2, text: "পয়েন্ট ও রেড (কুইন) নিয়ম: প্রতিপক্ষের অবশিষ্ট গুটির সংখ্যার সমান পয়েন্ট (১–৯) পাওয়া যায়। বোর্ডে রেড (কুইন) পকেটে নিলে অতিরিক্ত +৫ পয়েন্ট যোগ হয়।" },
+            { id: 3, text: "স্ট্রাইক রোটেশন: নির্ধারিত ক্রম অনুযায়ী (১ → ২ → ৩ → ৪) খেলোয়াড়দের স্ট্রাইক পরিবর্তিত হয় এবং প্রতিটি বোর্ড শেষে লাইভ স্কোরবোর্ডে আপডেট করা হয়।" },
+            { id: 4, text: "পয়েন্ট টেবিল ও NRR: জয়ে ২ পয়েন্ট এবং হারে ০ পয়েন্ট। পয়েন্ট সমান হলে নেট রান রেট/মার্জিন (NRR) অনুযায়ী র‍্যাংকিং নির্ধারণ করা হয়।" },
+            { id: 5, text: "নকআউট যোগ্যতা: রবিন রাউন্ড শেষে পয়েন্ট টেবিলের শীর্ষ ৪টি দল সেমিফাইনালে উঠে (১ম বনাম ৪র্থ এবং ২য় বনাম ৩য়)। সেমিফাইনালের বিজয়ী দুই দল গ্র্যান্ড ফাইনালে মুখোমুখি হবে।" },
+            { id: 6, text: "আচরণ ও শৃঙ্খলা: আম্পায়ার ও টুর্নামেন্ট কমিটির সিদ্ধান্তই চূড়ান্ত। অখেলোয়াড়সুলভ আচরণ করলে সংশ্লিষ্ট দল বা খেলোয়াড়ের বিরুদ্ধে ব্যবস্থা নেওয়া হবে।" }
+        ],
         adminPass: "1234",
         latestAlert: { id: 0, text: "" },
         liveScheduleDraw: {
@@ -2405,6 +2358,7 @@
             videoLinks: state.videoLinks || [],
             followers: state.followers || [],
             notices: state.notices || [],
+            rules: state.rules || defaultState.rules,
             posts: state.posts || [],
             adminPass: adminPassword,
             latestAlert: state.latestAlert || { id: 0, text: "" },
@@ -2483,6 +2437,7 @@
         state.videoLinks = cloudData.videoLinks || [];
         state.followers = cloudData.followers || [];
         state.notices = cloudData.notices || [];
+        state.rules = Array.isArray(cloudData.rules) ? cloudData.rules : (defaultState.rules || []);
         state.posts = cloudData.posts || [];
         if (cloudData.adminPass) adminPassword = cloudData.adminPass;
 
@@ -4247,7 +4202,7 @@
         const teamBObj = state.teams.find(t => t.name === m.teamB);
         const currentStriker = m.rotationOrder[m.currentTurnIdx] || { pos: 1, teamSide: 'A', playerName: '' };
 
-        document.getElementById('sb-match-stage-title').innerText = `🏆 ${getRoundLabelBangla(m.roundType || 'robin')}`;
+        document.getElementById('sb-match-stage-title').innerHTML = `📊 স্কোরবোর্ড • <span id="sb-stage-sublabel">${escapeHtml(getRoundLabelBangla(m.roundType || 'robin'))}</span>`;
         document.getElementById('sb-nameA').innerText = m.teamA;
         document.getElementById('sb-nameB').innerText = m.teamB;
         document.getElementById('sb-scoreA').innerText = m.scoreA;
@@ -4590,56 +4545,7 @@
         const m = state.currentMatch;
         const hasMatchSelected = Boolean(m.teamA && m.teamB && m.status !== "none");
 
-        const standbyBox = document.getElementById('v-standby-match-box');
-        const activeMatchupEl = document.getElementById('v-active-matchup');
-        const matchTimeEl = document.getElementById('v-match-time');
-        const bannerHeadingEl = document.getElementById('v-banner-heading');
-        const liveContainer = document.getElementById('live-badge-container');
-
-        if (!hasMatchSelected) {
-            bannerHeadingEl.innerText = "🎯 টুর্নামেন্ট ড্যাশবোর্ড";
-            matchTimeEl.style.display = "none";
-            standbyBox.style.display = "block";
-            activeMatchupEl.style.display = "none";
-            liveContainer.innerHTML = "";
-        } else {
-            const stageTag = getRoundLabelBangla(m.roundType || "robin");
-            bannerHeadingEl.innerText = `🔥 আজকের খেলা • ${stageTag}`;
-            if (m.time) {
-                matchTimeEl.innerText = `📅 ${m.time}`;
-                matchTimeEl.style.display = "inline-block";
-            } else {
-                matchTimeEl.style.display = "none";
-            }
-            standbyBox.style.display = "none";
-            activeMatchupEl.style.display = "block";
-
-            const teamAObj = state.teams.find(t => t.name === m.teamA);
-            if(teamAObj) {
-                document.getElementById('v-teamA').innerText = teamAObj.name;
-                document.getElementById('v-pA1').src = teamAObj.p1;
-                document.getElementById('v-pA2').src = teamAObj.p2;
-                document.getElementById('v-pA1-name').innerText = teamAObj.p1Name;
-                document.getElementById('v-pA2-name').innerText = teamAObj.p2Name;
-            }
-
-            const teamBObj = state.teams.find(t => t.name === m.teamB);
-            if(teamBObj) {
-                document.getElementById('v-teamB').innerText = teamBObj.name;
-                document.getElementById('v-pB1').src = teamBObj.p1;
-                document.getElementById('v-pB2').src = teamBObj.p2;
-                document.getElementById('v-pB1-name').innerText = teamBObj.p1Name;
-                document.getElementById('v-pB2-name').innerText = teamBObj.p2Name;
-            }
-
-            if(m.status === 'live') {
-                liveContainer.innerHTML = `<div class="cta-live-btn" style="cursor:default;">🔴 লাইভ খেলা চলছে • নিচে সরাসরি স্কোর দেখুন</div>`;
-            } else if (m.isSettled) {
-                liveContainer.innerHTML = `<div class="cta-live-btn offline-state">🏆 ম্যাচ সমাপ্ত: ${m.winnerName} জয়ী (নিচে স্কোরকার্ড দেখুন)</div>`;
-            } else {
-                liveContainer.innerHTML = `<div class="cta-live-btn offline-state">⏳ নির্ধারিত সময়ে খেলা শুরু হবে</div>`;
-            }
-        }
+        // First top hero match card intentionally removed per user request
 
         // Admin Controls Sync
         const gamesWonA = m.gamesWonA || 0;
@@ -4750,13 +4656,7 @@
             fBox.innerHTML = state.followers.map(f => `<span style="background:#e0f2fe; color:#0369a1; padding:2px 8px; border-radius:12px; font-size:0.75rem; font-weight:600;">👤 ${f.name}</span>`).join('');
         }
 
-        document.getElementById('notice-feed').innerHTML = state.notices.length ? 
-            state.notices.map(n => `
-                <div class="feed-card" style="border-left:4px solid var(--brand-red);">
-                    <div style="font-size:0.88rem; font-weight:600;">${escapeHtml(n.text)}</div>
-                    <small style="color:var(--muted); font-size:0.72rem;">🕒 ${n.time}</small>
-                </div>
-            `).join('') : '<div class="mobile-card" style="text-align:center; color:var(--muted); font-size:0.86rem;">কোনো নোটিশ নেই</div>';
+        renderNoticesAndRulesUI();
 
         const socialFeed = document.getElementById('social-feed');
         if(!state.posts || state.posts.length === 0) {
@@ -4954,6 +4854,146 @@
     });
 
     
+    
+    function renderNoticesAndRulesUI() {
+        const noticeFeedEl = document.getElementById('notice-feed');
+        if (noticeFeedEl) {
+            noticeFeedEl.innerHTML = (state.notices && state.notices.length)
+                ? state.notices.map((n, idx) => `
+                    <div class="feed-card" style="border-left:4px solid var(--brand-red);">
+                        <div style="font-size:0.88rem; font-weight:600;">${escapeHtml(n.text)}</div>
+                        <small style="color:var(--muted); font-size:0.72rem;">🕒 ${escapeHtml(n.time || '')}</small>
+                    </div>
+                `).join('')
+                : '<div class="mobile-card" style="text-align:center; color:var(--muted); font-size:0.86rem;">কোনো নোটিশ নেই</div>';
+        }
+
+        const adminNoticeEl = document.getElementById('admin-notices-manage-list');
+        if (adminNoticeEl) {
+            adminNoticeEl.innerHTML = (state.notices && state.notices.length)
+                ? state.notices.map((n, idx) => `
+                    <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:8px 10px; margin-bottom:6px; font-size:0.8rem;">
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px;">
+                            <div>
+                                <div style="font-weight:700; color:#0f172a;">${escapeHtml(n.text)}</div>
+                                <div style="font-size:0.7rem; color:#64748b;">🕒 ${escapeHtml(n.time || '')}</div>
+                            </div>
+                            <div style="display:flex; gap:4px; flex-shrink:0;">
+                                <button type="button" onclick="toggleEditNotice(${idx})" style="background:#0284c7; color:#fff; border:none; padding:4px 8px; border-radius:6px; font-weight:700; cursor:pointer;">✏️ এডিট</button>
+                                <button type="button" onclick="deleteNoticeItem(${idx})" style="background:#dc2626; color:#fff; border:none; padding:4px 8px; border-radius:6px; font-weight:700; cursor:pointer;">🗑️ ডিলিট</button>
+                            </div>
+                        </div>
+                        <div id="edit-notice-box-${idx}" style="display:none; margin-top:8px;">
+                            <textarea id="edit-notice-input-${idx}" rows="2" style="margin-bottom:6px; font-size:0.8rem;">${escapeHtml(n.text)}</textarea>
+                            <button type="button" onclick="saveEditedNotice(${idx})" style="background:#16a34a; color:#fff; border:none; padding:5px 10px; border-radius:6px; font-weight:700; cursor:pointer; font-size:0.76rem;">💾 সেভ করুন</button>
+                        </div>
+                    </div>
+                `).join('')
+                : '<div style="font-size:0.78rem; color:#64748b;">কোনো নোটিশ যুক্ত নেই।</div>';
+        }
+
+        const rulesList = Array.isArray(state.rules) ? state.rules : [];
+        const modalRulesEl = document.getElementById('rules-modal-body');
+        if (modalRulesEl) {
+            modalRulesEl.innerHTML = rulesList.length
+                ? `<div class="rules-list-box"><ol style="margin:0; padding-left:18px;">${
+                    rulesList.map(r => `<li>${escapeHtml(r.text)}</li>`).join('')
+                  }</ol></div>`
+                : '<div class="rules-list-box" style="text-align:center; color:#64748b;">কোনো নিয়মাবলী যুক্ত নেই।</div>';
+        }
+
+        const adminRulesEl = document.getElementById('admin-rules-manage-list');
+        if (adminRulesEl) {
+            adminRulesEl.innerHTML = rulesList.length
+                ? rulesList.map((r, idx) => `
+                    <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:8px 10px; margin-bottom:6px; font-size:0.8rem;">
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px;">
+                            <div style="font-weight:600; color:#0f172a;"><strong>#${idx + 1}.</strong> ${escapeHtml(r.text)}</div>
+                            <div style="display:flex; gap:4px; flex-shrink:0;">
+                                <button type="button" onclick="toggleEditRule(${idx})" style="background:#0284c7; color:#fff; border:none; padding:4px 8px; border-radius:6px; font-weight:700; cursor:pointer;">✏️ এডিট</button>
+                                <button type="button" onclick="deleteRuleItem(${idx})" style="background:#dc2626; color:#fff; border:none; padding:4px 8px; border-radius:6px; font-weight:700; cursor:pointer;">🗑️ ডিলিট</button>
+                            </div>
+                        </div>
+                        <div id="edit-rule-box-${idx}" style="display:none; margin-top:8px;">
+                            <textarea id="edit-rule-input-${idx}" rows="2" style="margin-bottom:6px; font-size:0.8rem;">${escapeHtml(r.text)}</textarea>
+                            <button type="button" onclick="saveEditedRule(${idx})" style="background:#16a34a; color:#fff; border:none; padding:5px 10px; border-radius:6px; font-weight:700; cursor:pointer; font-size:0.76rem;">💾 সেভ করুন</button>
+                        </div>
+                    </div>
+                `).join('')
+                : '<div style="font-size:0.78rem; color:#64748b;">কোনো নিয়মাবলী নেই।</div>';
+        }
+    }
+
+    function toggleEditNotice(idx) {
+        const box = document.getElementById(`edit-notice-box-${idx}`);
+        if (!box) return;
+        box.style.display = (box.style.display === 'none' || !box.style.display) ? 'block' : 'none';
+    }
+
+    function saveEditedNotice(idx) {
+        const inp = document.getElementById(`edit-notice-input-${idx}`);
+        if (!inp || !state.notices[idx]) return;
+        const val = inp.value.trim();
+        if (!val) {
+            alert("নোটিশের লেখা খালি রাখা যাবে না!");
+            return;
+        }
+        state.notices[idx].text = val;
+        renderNoticesAndRulesUI();
+        syncStateToCloud();
+        alert("✅ নোটিশ আপডেট হয়েছে!");
+    }
+
+    function deleteNoticeItem(idx) {
+        if (!confirm("এই নোটিশটি ডিলিট করবেন?")) return;
+        state.notices.splice(idx, 1);
+        renderNoticesAndRulesUI();
+        syncStateToCloud();
+    }
+
+    function addRuleItem() {
+        const inp = document.getElementById('rule-input');
+        if (!inp) return;
+        const val = inp.value.trim();
+        if (!val) {
+            alert("নিয়মাবলীর লেখা লিখুন!");
+            return;
+        }
+        if (!Array.isArray(state.rules)) state.rules = [];
+        state.rules.push({ id: Date.now(), text: val });
+        inp.value = '';
+        renderNoticesAndRulesUI();
+        syncStateToCloud();
+        alert("✅ নতুন নিয়মাবলী যুক্ত হয়েছে!");
+    }
+
+    function toggleEditRule(idx) {
+        const box = document.getElementById(`edit-rule-box-${idx}`);
+        if (!box) return;
+        box.style.display = (box.style.display === 'none' || !box.style.display) ? 'block' : 'none';
+    }
+
+    function saveEditedRule(idx) {
+        const inp = document.getElementById(`edit-rule-input-${idx}`);
+        if (!inp || !state.rules[idx]) return;
+        const val = inp.value.trim();
+        if (!val) {
+            alert("নিয়মাবলীর লেখা খালি রাখা যাবে না!");
+            return;
+        }
+        state.rules[idx].text = val;
+        renderNoticesAndRulesUI();
+        syncStateToCloud();
+        alert("✅ নিয়মাবলী আপডেট হয়েছে!");
+    }
+
+    function deleteRuleItem(idx) {
+        if (!confirm("এই নিয়মাবলীটি ডিলিট করবেন?")) return;
+        state.rules.splice(idx, 1);
+        renderNoticesAndRulesUI();
+        syncStateToCloud();
+    }
+
     function openRulesModal() {
         const el = document.getElementById('rules-modal');
         if (el) el.style.display = 'flex';
