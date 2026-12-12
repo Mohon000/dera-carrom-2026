@@ -1025,7 +1025,7 @@
             background: #ffffff;
             border-top: 1px solid #cbd5e1;
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(3, 1fr);
             z-index: 950;
             box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
         }
@@ -1405,6 +1405,59 @@
                     <div id="live-badge-container"></div>
                 </div>
 
+                <!-- Live Scoreboard Directly on Home Page -->
+                <div class="m-scoreboard" id="home-live-scoreboard" style="margin-top: 10px; margin-bottom: 12px;">
+                    <div class="m-sb-top">
+                        <span id="sb-match-stage-title">🏆 লাইভ স্কোরকার্ড</span>
+                        <span id="sb-current-striker-badge" style="background:rgba(0,0,0,0.4); padding:2px 8px; border-radius:10px;">স্ট্রাইক #১</span>
+                    </div>
+                    <div class="m-sb-scores">
+                        <!-- Team A -->
+                        <div class="m-sb-team" id="sb-boxA">
+                            <div class="m-sb-avatars">
+                                <img id="sb-pA1" src="">
+                                <img id="sb-pA2" src="">
+                            </div>
+                            <div class="m-sb-tname" id="sb-nameA">দল ১</div>
+                            <div class="m-sb-num"><span id="sb-scoreA">0</span><small>/29</small></div>
+                            <div style="font-size:0.72rem; color:#94a3b8;" id="sb-strikeA">অপেক্ষমান</div>
+                        </div>
+
+                        <!-- Center -->
+                        <div class="m-sb-mid">
+                            <div style="color:#fbbf24; font-weight:800; font-size:0.76rem;" id="sb-series-score">গেম ০ - ০</div>
+                            <div style="color:#94a3b8; font-size:0.7rem;" id="sb-game-no">গেম #১ (২৯)</div>
+                            <div style="font-size:1rem; font-weight:900; color:var(--accent); margin:1px 0;">VS</div>
+                            <div style="color:#38bdf8;" id="sb-board-no">বোর্ড #১</div>
+                        </div>
+
+                        <!-- Team B -->
+                        <div class="m-sb-team" id="sb-boxB">
+                            <div class="m-sb-avatars">
+                                <img id="sb-pB1" src="">
+                                <img id="sb-pB2" src="">
+                            </div>
+                            <div class="m-sb-tname" id="sb-nameB">দল ২</div>
+                            <div class="m-sb-num"><span id="sb-scoreB">0</span><small>/29</small></div>
+                            <div style="font-size:0.72rem; color:#94a3b8;" id="sb-strikeB">অপেক্ষমান</div>
+                        </div>
+                    </div>
+
+                    <!-- 4-Player Striking Order -->
+                    <div class="m-rot-grid" id="sb-rotation-strip"></div>
+
+                    <!-- Board-by-Board Timeline -->
+                    <div class="m-hits-scroll" id="sb-hit-timeline">
+                        <span style="color:var(--accent); font-size:0.78rem; font-weight:700;">🎯 বোর্ড:</span>
+                        <span style="color:#64748b; font-size:0.78rem;">এখনো কোনো বোর্ড সম্পন্ন হয়নি</span>
+                    </div>
+
+                    <div class="m-sb-comm" id="sb-commentary">📢 লাইভ আপডেট চালু রয়েছে</div>
+                </div>
+
+                <!-- Auto Today's Scheduled Matches from Master 15-Match Schedule -->
+                <div id="auto-today-schedule-container"></div>
+
                 <!-- Extra Scheduled Matches -->
                 <div id="extra-today-matches-container"></div>
             </div>
@@ -1492,71 +1545,7 @@
             </div>
         </div>
 
-        <!-- LIVE STREAM & SCOREBOARD PANEL -->
-        <div id="live-stream-panel" class="panel">
-            <div class="live-header-bar">
-                <button class="mini-back-btn" onclick="switchTab('visitor')">⬅️ হোম</button>
-                <div style="display:flex; align-items:center; gap:8px; font-size:0.8rem;">
-                    <span>👁️ <strong style="color:var(--accent);" id="live-viewers-count">1</strong> জন</span>
-                    <span style="background:#dc2626; padding:3px 10px; border-radius:12px; font-weight:800;">🔴 LIVE</span>
-                </div>
-            </div>
-
-            <div class="stream-tabs" id="stream-switcher-bar"></div>
-            <div id="live-video-wrapper"></div>
-
-            <!-- Mobile Cricket-Style Live Scoreboard -->
-            <div class="m-scoreboard">
-                <div class="m-sb-top">
-                    <span id="sb-match-stage-title">🏆 লাইভ স্কোরকার্ড</span>
-                    <span id="sb-current-striker-badge" style="background:rgba(0,0,0,0.4); padding:2px 8px; border-radius:10px;">স্ট্রাইক #১</span>
-                </div>
-                <div class="m-sb-scores">
-                    <!-- Team A -->
-                    <div class="m-sb-team" id="sb-boxA">
-                        <div class="m-sb-avatars">
-                            <img id="sb-pA1" src="">
-                            <img id="sb-pA2" src="">
-                        </div>
-                        <div class="m-sb-tname" id="sb-nameA">দল ১</div>
-                        <div class="m-sb-num"><span id="sb-scoreA">0</span><small>/29</small></div>
-                        <div style="font-size:0.72rem; color:#94a3b8;" id="sb-strikeA">অপেক্ষমান</div>
-                    </div>
-
-                    <!-- Center -->
-                    <div class="m-sb-mid">
-                        <div style="color:#fbbf24; font-weight:800; font-size:0.76rem;" id="sb-series-score">গেম ০ - ০</div>
-                        <div style="color:#94a3b8; font-size:0.7rem;" id="sb-game-no">গেম #১ (২৯)</div>
-                        <div style="font-size:1rem; font-weight:900; color:var(--accent); margin:1px 0;">VS</div>
-                        <div style="color:#38bdf8;" id="sb-board-no">বোর্ড #১</div>
-                    </div>
-
-                    <!-- Team B -->
-                    <div class="m-sb-team" id="sb-boxB">
-                        <div class="m-sb-avatars">
-                            <img id="sb-pB1" src="">
-                            <img id="sb-pB2" src="">
-                        </div>
-                        <div class="m-sb-tname" id="sb-nameB">দল ২</div>
-                        <div class="m-sb-num"><span id="sb-scoreB">0</span><small>/29</small></div>
-                        <div style="font-size:0.72rem; color:#94a3b8;" id="sb-strikeB">অপেক্ষমান</div>
-                    </div>
-                </div>
-
-                <!-- 4-Player Striking Order -->
-                <div class="m-rot-grid" id="sb-rotation-strip"></div>
-
-                <!-- Board-by-Board Timeline -->
-                <div class="m-hits-scroll" id="sb-hit-timeline">
-                    <span style="color:var(--accent); font-size:0.78rem; font-weight:700;">🎯 বোর্ড:</span>
-                    <span style="color:#64748b; font-size:0.78rem;">এখনো কোনো বোর্ড সম্পন্ন হয়নি</span>
-                </div>
-
-                <div class="m-sb-comm" id="sb-commentary">📢 লাইভ আপডেট চালু রয়েছে</div>
-            </div>
-        </div>
-
-        <!-- ADMIN CONTROL PANEL (MOBILE OPTIMIZED) -->
+<!-- ADMIN CONTROL PANEL (MOBILE OPTIMIZED) -->
         <div id="admin-panel" class="panel">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
                 <h2 class="sec-title">⚙️ অ্যাডমিন প্যানেল</h2>
@@ -1944,10 +1933,6 @@
         <button type="button" class="nav-item" id="nav-table" onclick="navigateSection('table-section', 'nav-table')">
             <span class="nav-icon">📊</span>
             <span>পয়েন্ট টেবিল</span>
-        </button>
-        <button type="button" class="nav-item" id="nav-live" onclick="openLiveStream()">
-            <span class="nav-icon">🔴</span>
-            <span>লাইভ</span>
         </button>
         <button type="button" class="nav-item" id="nav-gallery" onclick="navigateSection('gallery-section', 'nav-gallery')">
             <span class="nav-icon">📸</span>
@@ -2400,9 +2385,7 @@
         }
 
         render();
-        if (document.getElementById('live-stream-panel').classList.contains('active')) {
-            renderLivePanel();
-        }
+        renderLivePanel();
         if (document.getElementById('viewer-schedule-modal').style.display === 'flex') {
             renderViewerScheduleModal();
         }
@@ -2680,15 +2663,90 @@
             listEl.innerHTML = '';
             return;
         }
-        listEl.innerHTML = pub.map(m => `
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; background:#fff; padding:6px 10px; border-radius:8px; border:1px solid #cbd5e1; margin-bottom:5px; font-size:0.78rem;">
-                <div>
-                    <strong>#${m.matchNo || ''} ${escapeHtml(m.teamA)} vs ${escapeHtml(m.teamB)}</strong>
-                    <div style="font-size:0.7rem; color:#64748b;">${escapeHtml(m.date)} • ${escapeHtml(m.slot)}</div>
+        const teamOpts = state.teams.map(t => `<option value="${escapeHtml(t.name)}">${escapeHtml(t.name)}</option>`).join('');
+        listEl.innerHTML = pub.map((m, idx) => `
+            <div style="background:#fff; padding:8px 10px; border-radius:10px; border:1px solid #cbd5e1; margin-bottom:6px; font-size:0.78rem;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                    <div>
+                        <strong>ম্যাচ #${m.matchNo || (idx + 1)}: ${escapeHtml(m.teamA)} vs ${escapeHtml(m.teamB)}</strong>
+                        <div style="font-size:0.72rem; color:#64748b;">📅 ${escapeHtml(m.date)} • ⏰ ${escapeHtml(m.slot)}</div>
+                    </div>
+                    <div style="display:flex; gap:4px; flex-shrink:0;">
+                        <button type="button" onclick="toggleEditPublishedSchedule(${m.id})" style="background:#0284c7; color:#fff; border:none; padding:4px 8px; border-radius:6px; font-weight:700; cursor:pointer;">✏️ এডিট</button>
+                        <button type="button" onclick="deletePublishedScheduleMatch(${m.id})" style="background:#dc2626; color:#fff; border:none; padding:4px 8px; border-radius:6px; font-weight:700; cursor:pointer;">✕</button>
+                    </div>
                 </div>
-                <button type="button" onclick="deletePublishedScheduleMatch(${m.id})" style="background:#dc2626; color:#fff; border:none; padding:4px 8px; border-radius:6px; font-weight:700; cursor:pointer;">✕</button>
+                <div id="edit-sched-box-${m.id}" style="display:none; margin-top:8px; padding-top:8px; border-top:1px dashed #cbd5e1; background:#f8fafc; padding:8px; border-radius:8px;">
+                    <div class="m-2col" style="margin-bottom:6px;">
+                        <div>
+                            <label style="font-size:0.7rem; font-weight:700; color:#334155;">দল ১:</label>
+                            <select id="edit-sched-teamA-${m.id}" style="padding:5px; font-size:0.76rem;">${teamOpts}</select>
+                        </div>
+                        <div>
+                            <label style="font-size:0.7rem; font-weight:700; color:#334155;">দল ২:</label>
+                            <select id="edit-sched-teamB-${m.id}" style="padding:5px; font-size:0.76rem;">${teamOpts}</select>
+                        </div>
+                    </div>
+                    <div class="m-2col" style="margin-bottom:6px;">
+                        <div>
+                            <label style="font-size:0.7rem; font-weight:700; color:#334155;">তারিখ (যেমন: ১২ ডিসেম্বর, ২০২৬):</label>
+                            <input type="text" id="edit-sched-date-${m.id}" value="${escapeHtml(m.date || '')}" style="padding:5px; font-size:0.76rem;">
+                        </div>
+                        <div>
+                            <label style="font-size:0.7rem; font-weight:700; color:#334155;">সময় / স্লট:</label>
+                            <input type="text" id="edit-sched-slot-${m.id}" value="${escapeHtml(m.slot || '')}" style="padding:5px; font-size:0.76rem;">
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:6px;">
+                        <button type="button" onclick="saveEditedPublishedSchedule(${m.id})" style="flex:1; background:#16a34a; color:#fff; border:none; padding:6px; border-radius:6px; font-weight:700; cursor:pointer; font-size:0.76rem;">💾 সেভ করুন</button>
+                        <button type="button" onclick="toggleEditPublishedSchedule(${m.id})" style="background:#64748b; color:#fff; border:none; padding:6px 10px; border-radius:6px; font-weight:700; cursor:pointer; font-size:0.76rem;">বাতিল</button>
+                    </div>
+                </div>
             </div>
         `).join('');
+
+        pub.forEach(m => {
+            const selA = document.getElementById(`edit-sched-teamA-${m.id}`);
+            const selB = document.getElementById(`edit-sched-teamB-${m.id}`);
+            if (selA) selA.value = m.teamA || '';
+            if (selB) selB.value = m.teamB || '';
+        });
+    }
+
+    function toggleEditPublishedSchedule(matchId) {
+        const box = document.getElementById(`edit-sched-box-${matchId}`);
+        if (!box) return;
+        box.style.display = (box.style.display === 'none' || !box.style.display) ? 'block' : 'none';
+    }
+
+    function saveEditedPublishedSchedule(matchId) {
+        const pub = state.liveScheduleDraw.publishedMatches || [];
+        const idx = pub.findIndex(m => m.id === matchId);
+        if (idx === -1) return;
+
+        const newA = document.getElementById(`edit-sched-teamA-${matchId}`).value;
+        const newB = document.getElementById(`edit-sched-teamB-${matchId}`).value;
+        const newDate = document.getElementById(`edit-sched-date-${matchId}`).value.trim();
+        const newSlot = document.getElementById(`edit-sched-slot-${matchId}`).value.trim();
+
+        if (!newA || !newB || newA === newB) {
+            alert("দুটি আলাদা দল নির্বাচন করুন!");
+            return;
+        }
+        if (!newDate) {
+            alert("তারিখ লিখুন!");
+            return;
+        }
+
+        pub[idx].teamA = newA;
+        pub[idx].teamB = newB;
+        pub[idx].date = newDate;
+        pub[idx].slot = newSlot || pub[idx].slot;
+
+        renderLiveLotteryAdminUI();
+        renderAutoTodaySchedule();
+        syncStateToCloud();
+        alert(`✅ ম্যাচ #${pub[idx].matchNo || (idx + 1)} এর শিডিউল আপডেট হয়েছে!`);
     }
 
     function openScheduleModal() {
@@ -3050,23 +3108,117 @@
         if (teamMatchesWithNumber.length === 0) {
             html += `<p style="color:var(--muted); text-align:center; font-size:0.88rem;">এখনো কোনো ম্যাচ সম্পন্ন হয়নি।</p>`;
         } else {
-            html += teamMatchesWithNumber.map(m => {
+            html += teamMatchesWithNumber.map((m, mIdx) => {
                 const isTeamA = m.teamA === teamName;
                 const opponent = isTeamA ? m.teamB : m.teamA;
                 const myScore = isTeamA ? m.scoreA : m.scoreB;
                 const oppScore = isTeamA ? m.scoreB : m.scoreA;
                 const didWin = m.winner === teamName;
                 const stageLabel = getRoundLabelBangla(m.roundType || "robin");
+                const detailBoxId = `team-match-detail-${m.id || mIdx}-${mIdx}`;
+
+                // Build game-by-game summary pills
+                const gameSummaryHtml = (m.gameScores && m.gameScores.length > 0)
+                    ? `<div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:6px;">` +
+                      m.gameScores.map(g => {
+                          const gA = g.scoreA;
+                          const gB = g.scoreB;
+                          return `<span style="background:#f1f5f9; border:1px solid #cbd5e1; border-radius:6px; padding:2px 7px; font-size:0.72rem; font-weight:700; color:#1e293b;">গেম #${g.gameNo}: ${escapeHtml(m.teamA)} ${gA} - ${gB} ${escapeHtml(m.teamB)}</span>`;
+                      }).join('') +
+                      `</div>`
+                    : '';
+
+                // Build detailed board-by-board hit breakdown grouped by game
+                let boardDetailsHtml = '';
+                const hitsList = Array.isArray(m.hits) ? m.hits : [];
+                if (hitsList.length > 0) {
+                    const gamesMap = {};
+                    hitsList.forEach(h => {
+                        const gNo = h.gameNo || 1;
+                        if (!gamesMap[gNo]) gamesMap[gNo] = [];
+                        gamesMap[gNo].push(h);
+                    });
+
+                    boardDetailsHtml = Object.keys(gamesMap).sort((a, b) => Number(a) - Number(b)).map(gNo => {
+                        const gHits = gamesMap[gNo];
+                        let runA = 0, runB = 0;
+                        const rowsHtml = gHits.map(h => {
+                            const gotA = h.pointWinnerTeam === m.teamA;
+                            if (gotA) runA += (h.points || 0);
+                            else runB += (h.points || 0);
+
+                            const redBadge = h.gotRed
+                                ? `<span style="background:#dc2626; color:#fff; padding:1px 5px; border-radius:4px; font-size:0.66rem; font-weight:800;">🔴 রেড (+৫)</span>`
+                                : `<span style="color:#94a3b8;">—</span>`;
+
+                            return `
+                                <tr style="border-bottom:1px solid #e2e8f0;">
+                                    <td style="padding:5px 4px; font-weight:700; color:#334155;">#${h.boardNo}</td>
+                                    <td style="padding:5px 4px; text-align:left;">
+                                        <div style="font-weight:700; color:#0f172a;">${escapeHtml(h.strikerName || 'খেলোয়াড়')}</div>
+                                        <div style="font-size:0.66rem; color:#64748b;">(${escapeHtml(h.strikerTeam || '')})</div>
+                                    </td>
+                                    <td style="padding:5px 4px; font-weight:700; color:${gotA ? '#1e3a8a' : '#0284c7'};">${escapeHtml(h.pointWinnerTeam || '')}</td>
+                                    <td style="padding:5px 4px; font-weight:700;">${h.guti || 0}টি</td>
+                                    <td style="padding:5px 4px;">${redBadge}</td>
+                                    <td style="padding:5px 4px; font-weight:800; color:#16a34a;">+${h.points || 0}</td>
+                                    <td style="padding:5px 4px; font-weight:800; color:#0f172a; white-space:nowrap;">${runA}-${runB}</td>
+                                </tr>
+                            `;
+                        }).join('');
+
+                        const gObj = (m.gameScores || []).find(gs => String(gs.gameNo) === String(gNo));
+                        const gHeaderRight = gObj
+                            ? `ফলাফল: ${escapeHtml(m.teamA)} ${gObj.scoreA} - ${gObj.scoreB} ${escapeHtml(m.teamB)}`
+                            : `স্কোর: ${runA} - ${runB}`;
+
+                        return `
+                            <div style="margin-top:8px; border:1px solid #cbd5e1; border-radius:8px; overflow:hidden; background:#fff;">
+                                <div style="background:#1e3a8a; color:#fff; padding:5px 8px; font-size:0.74rem; font-weight:700; display:flex; justify-content:space-between;">
+                                    <span>🎯 গেম #${gNo} বোর্ড হিস্ট্রি</span>
+                                    <span style="color:#fde68a;">${gHeaderRight}</span>
+                                </div>
+                                <div style="overflow-x:auto;">
+                                    <table style="width:100%; border-collapse:collapse; font-size:0.7rem; text-align:center;">
+                                        <thead>
+                                            <tr style="background:#f1f5f9; color:#475569; border-bottom:1px solid #cbd5e1;">
+                                                <th style="padding:4px;">বোর্ড</th>
+                                                <th style="padding:4px; text-align:left;">হিটকারী</th>
+                                                <th style="padding:4px;">পয়েন্ট পেল</th>
+                                                <th style="padding:4px;">গুটি</th>
+                                                <th style="padding:4px;">রেড</th>
+                                                <th style="padding:4px;">পয়েন্ট</th>
+                                                <th style="padding:4px;">স্কোর</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>${rowsHtml}</tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                } else {
+                    boardDetailsHtml = `<div style="margin-top:8px; padding:8px; background:#f8fafc; border-radius:8px; font-size:0.75rem; color:#64748b; text-align:center;">এই ম্যাচের বোর্ড-বাই-বোর্ড হিট ডাটা সংরক্ষিত নেই (ম্যানুয়াল এন্ট্রি বা পূর্বের ম্যাচ)।</div>`;
+                }
 
                 return `
-                    <div style="background:#fff; padding:10px; border-radius:10px; margin-bottom:8px; border:1px solid #e2e8f0; border-left:4px solid ${didWin ? 'var(--succ)' : 'var(--brand-red)'};">
-                        <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--muted); margin-bottom:3px;">
+                    <div style="background:#fff; padding:10px; border-radius:12px; margin-bottom:10px; border:1px solid #cbd5e1; border-left:4px solid ${didWin ? 'var(--succ)' : 'var(--brand-red)'}; box-shadow:0 2px 6px rgba(15,23,42,0.04);">
+                        <div style="display:flex; justify-content:space-between; font-size:0.74rem; color:var(--muted); margin-bottom:3px;">
                             <span>ম্যাচ #${m.matchNumber} • ${stageLabel}</span>
-                            <span>${m.date || ''}</span>
+                            <span>📅 ${m.date || ''}</span>
                         </div>
-                        <div style="font-weight:800; font-size:0.94rem;">${teamName} (${myScore}) VS ${opponent} (${oppScore})</div>
-                        <div style="font-size:0.78rem; font-weight:700; color:${didWin ? 'var(--succ)' : 'var(--brand-red)'}; margin-top:2px;">
-                            ${didWin ? '✅ জয়ী' : '❌ পরাজিত'}
+                        <div style="font-weight:800; font-size:0.95rem; color:#0f172a;">${escapeHtml(teamName)} (${myScore}) VS ${escapeHtml(opponent)} (${oppScore})</div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px;">
+                            <span style="font-size:0.78rem; font-weight:800; color:${didWin ? 'var(--succ)' : 'var(--brand-red)'};">
+                                ${didWin ? '✅ জয়ী' : '❌ পরাজিত'}
+                            </span>
+                            <button type="button" onclick="toggleTeamMatchDetail('${detailBoxId}')" style="background:#0f172a; color:#fbbf24; border:none; padding:4px 10px; border-radius:8px; font-size:0.73rem; font-weight:700; cursor:pointer; font-family:inherit;">
+                                📊 বোর্ড ও হিট বিস্তারিত দেখুন ▾
+                            </button>
+                        </div>
+                        ${gameSummaryHtml}
+                        <div id="${detailBoxId}" style="display:none; margin-top:8px; padding-top:6px; border-top:1px dashed #cbd5e1;">
+                            ${boardDetailsHtml}
                         </div>
                     </div>
                 `;
@@ -3079,6 +3231,12 @@
 
     function closeTeamDetailsModal() {
         document.getElementById('team-details-modal').style.display = 'none';
+    }
+
+    function toggleTeamMatchDetail(boxId) {
+        const el = document.getElementById(boxId);
+        if (!el) return;
+        el.style.display = (el.style.display === 'none' || !el.style.display) ? 'block' : 'none';
     }
 
     // 3-Step Chained Popups
@@ -3716,7 +3874,7 @@
         }
     }
 
-    function saveCompletedMatchArchive(teamA, teamB, gamesWonA, gamesWonB, ytUrl, fbUrl, roundType = "robin", gameScores = [], totalPtsA = null, totalPtsB = null) {
+    function saveCompletedMatchArchive(teamA, teamB, gamesWonA, gamesWonB, ytUrl, fbUrl, roundType = "robin", gameScores = [], totalPtsA = null, totalPtsB = null, hitsHistory = []) {
         const winner = gamesWonA > gamesWonB ? teamA : teamB;
         const todayFormatted = formatDateBangla(getTodayDateKey()).formattedDate;
         const playedTime = new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' });
@@ -3742,6 +3900,7 @@
             totalPtsA: calcPtsA !== null ? calcPtsA : gamesWonA,
             totalPtsB: calcPtsB !== null ? calcPtsB : gamesWonB,
             gameScores: gameScores || [],
+            hits: Array.isArray(hitsHistory) ? JSON.parse(JSON.stringify(hitsHistory)) : [],
             winner,
             ytUrl: ytUrl || "",
             fbUrl: fbUrl || "",
@@ -3844,7 +4003,8 @@
             roundType,
             m.gameScores || [],
             m.totalPtsA || 0,
-            m.totalPtsB || 0
+            m.totalPtsB || 0,
+            m.hits || []
         );
 
         const msg = `🏁 ম্যাচ সমাপ্ত (${stageLabel})! ${winnerName} জয়ী হয়েছে (${m.teamA} ${gamesWonA} - ${gamesWonB} ${m.teamB} গেম)।`;
@@ -3853,82 +4013,114 @@
     }
 
     function openLiveStream() {
-        document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
-        const liveNav = document.getElementById('nav-live');
-        if (liveNav) liveNav.classList.add('active');
-        switchTab('live-stream');
+        navigateSection('home-live-scoreboard', 'nav-home');
         renderLivePanel();
     }
 
-    function getYouTubeEmbedUrl(url) {
-        if (!url) return "";
-        if (url.includes("youtube.com/watch?v=")) {
-            const id = url.split("v=")[1].split("&")[0];
-            return `https://www.youtube.com/embed/${id}?autoplay=1`;
-        }
-        if (url.includes("youtube.com/live/")) {
-            const id = url.split("youtube.com/live/")[1].split("?")[0];
-            return `https://www.youtube.com/embed/${id}?autoplay=1`;
-        }
-        if (url.includes("youtu.be/")) {
-            const id = url.split("youtu.be/")[1].split("?")[0];
-            return `https://www.youtube.com/embed/${id}?autoplay=1`;
-        }
-        return url;
-    }
+    function renderAutoTodaySchedule() {
+        const container = document.getElementById('auto-today-schedule-container');
+        if (!container) return;
 
-    function getFacebookEmbedUrl(url) {
-        if (!url) return "";
-        if (url.includes("facebook.com/plugins/video.php")) return url;
-        return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url)}&show_text=false&autoplay=true`;
-    }
+        const pub = (state.liveScheduleDraw && Array.isArray(state.liveScheduleDraw.publishedMatches))
+            ? state.liveScheduleDraw.publishedMatches
+            : [];
 
-    function setStreamView(mode) {
-        activeStreamView = mode;
-        renderLivePanel();
+        if (pub.length === 0) {
+            container.innerHTML = '';
+            return;
+        }
+
+        const todayKey = getTodayDateKey();
+        const { formattedDate: todayBnFormatted, dayName: todayDayName } = formatDateBangla(todayKey);
+
+        // Normalize Bangla/English digits and spaces for reliable date matching
+        const normalizeDateStr = (str) => {
+            if (!str) return '';
+            const bnToEn = { '০':'0','১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9' };
+            return String(str).replace(/[০-৯]/g, d => bnToEn[d]).replace(/[,،]/g, '').replace(/\s+/g, ' ').trim();
+        };
+
+        const normTodayBn = normalizeDateStr(todayBnFormatted);
+        const normTodayIso = normalizeDateStr(todayKey);
+
+        let todaysMatches = pub.filter(m => {
+            const normMDate = normalizeDateStr(m.date);
+            return normMDate === normTodayBn || normMDate === normTodayIso || normMDate.includes(normTodayBn);
+        });
+
+        // Fallback: if no exact match for today's date (e.g., tournament starts in future or shifted), show next upcoming scheduled date's matches
+        let headerTitle = `📅 আজকের নির্ধারিত খেলা (${todayBnFormatted}, ${todayDayName})`;
+        if (todaysMatches.length === 0) {
+            // Find the earliest upcoming or first available scheduled date group
+            const firstMatchWithDate = pub.find(m => m.date);
+            if (firstMatchWithDate) {
+                const targetNormDate = normalizeDateStr(firstMatchWithDate.date);
+                todaysMatches = pub.filter(m => normalizeDateStr(m.date) === targetNormDate);
+                headerTitle = `📅 পরবর্তী নির্ধারিত খেলা (${firstMatchWithDate.date})`;
+            }
+        }
+
+        if (todaysMatches.length === 0) {
+            container.innerHTML = '';
+            return;
+        }
+
+        const cardsHtml = todaysMatches.map((sm, idx) => {
+            const tA = state.teams.find(t => t.name === sm.teamA) || { name: sm.teamA, p1: "", p2: "", p1Name: "খেলোয়াড় ১", p2Name: "খেলোয়াড় ২" };
+            const tB = state.teams.find(t => t.name === sm.teamB) || { name: sm.teamB, p1: "", p2: "", p1Name: "খেলোয়াড় ১", p2Name: "খেলোয়াড় ২" };
+            const matchLabel = idx === 0 ? 'ম্যাচ ১ (১ম খেলা)' : (idx === 1 ? 'ম্যাচ ২ (২য় খেলা)' : `ম্যাচ ${idx + 1}`);
+
+            return `
+                <div class="hero-match-card secondary-card" style="margin-bottom:10px; border-left:4px solid var(--accent);">
+                    <div class="match-card-top">
+                        <span class="match-stage-pill">🎯 ${matchLabel} • সূচি #${sm.matchNo || (idx + 1)}</span>
+                        <span class="match-time-pill">⏰ ${escapeHtml(sm.slot || '')}</span>
+                    </div>
+                    <div class="mobile-vs-grid">
+                        <div class="m-team-col">
+                            <div class="m-avatars-pair">
+                                <div class="m-player-unit"><img src="${tA.p1}" alt=""><span>${escapeHtml(tA.p1Name)}</span></div>
+                                <div class="m-player-unit"><img src="${tA.p2}" alt=""><span>${escapeHtml(tA.p2Name)}</span></div>
+                            </div>
+                            <div class="m-team-pill">${escapeHtml(tA.name)}</div>
+                        </div>
+                        <div class="m-vs-badge">VS</div>
+                        <div class="m-team-col">
+                            <div class="m-avatars-pair">
+                                <div class="m-player-unit"><img src="${tB.p1}" alt=""><span>${escapeHtml(tB.p1Name)}</span></div>
+                                <div class="m-player-unit"><img src="${tB.p2}" alt=""><span>${escapeHtml(tB.p2Name)}</span></div>
+                            </div>
+                            <div class="m-team-pill">${escapeHtml(tB.name)}</div>
+                        </div>
+                    </div>
+                    <div style="text-align:center; font-size:0.74rem; color:#cbd5e1; margin-top:6px; font-weight:600;">
+                        📅 তারিখ: ${escapeHtml(sm.date || todayBnFormatted)}
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        container.innerHTML = `
+            <div style="margin-bottom:12px;">
+                <div class="sec-header" style="margin-bottom:8px;">
+                    <h2 class="sec-title" style="font-size:0.95rem;">${headerTitle}</h2>
+                    <span class="sec-badge">${todaysMatches.length.toLocaleString('bn-BD')}টি ম্যাচ</span>
+                </div>
+                ${cardsHtml}
+            </div>
+        `;
     }
 
     function renderLivePanel() {
         const m = state.currentMatch;
-        const ytEmbed = getYouTubeEmbedUrl(m.ytUrl);
-        const fbEmbed = getFacebookEmbedUrl(m.fbUrl);
+        const sbBox = document.getElementById('home-live-scoreboard');
+        if (!sbBox) return;
 
-        let mode = activeStreamView;
-        if (mode === "auto") {
-            if (ytEmbed && fbEmbed) mode = "yt";
-            else if (ytEmbed) mode = "yt";
-            else if (fbEmbed) mode = "fb";
-            else mode = "none";
+        if (!m.teamA || !m.teamB || m.status === 'none') {
+            sbBox.style.display = 'none';
+            return;
         }
-
-        const switcherBar = document.getElementById('stream-switcher-bar');
-        if (ytEmbed || fbEmbed) {
-            let btnsHtml = "";
-            if (ytEmbed) btnsHtml += `<button class="stream-tab-btn ${mode === 'yt' ? 'active-yt' : ''}" onclick="setStreamView('yt')">▶️ YouTube লাইভ</button>`;
-            if (fbEmbed) btnsHtml += `<button class="stream-tab-btn ${mode === 'fb' ? 'active-fb' : ''}" onclick="setStreamView('fb')">📘 Facebook লাইভ</button>`;
-            switcherBar.innerHTML = btnsHtml;
-        } else {
-            switcherBar.innerHTML = "";
-        }
-
-        const videoWrapper = document.getElementById('live-video-wrapper');
-        if (mode === "yt" && ytEmbed) {
-            videoWrapper.innerHTML = `<div class="video-box"><iframe src="${ytEmbed}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe></div>`;
-        } else if (mode === "fb" && fbEmbed) {
-            videoWrapper.innerHTML = `<div class="video-box"><iframe src="${fbEmbed}" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe></div>`;
-        } else {
-            videoWrapper.innerHTML = `
-                <div class="video-box">
-                    <div class="video-empty-state">
-                        <div style="font-size:2.2rem; margin-bottom:6px;">📡</div>
-                        <div style="font-weight:700; color:var(--accent); font-size:0.95rem;">লাইভ স্কোরকার্ড চালু রয়েছে</div>
-                        <div style="font-size:0.78rem; color:#cbd5e1; margin-top:4px;">ভিডিও লিংক যুক্ত হলে এখানে সরাসরি দেখা যাবে</div>
-                    </div>
-                </div>
-            `;
-        }
-
-        if (!m.teamA || !m.teamB) return;
+        sbBox.style.display = 'block';
 
         const teamAObj = state.teams.find(t => t.name === m.teamA);
         const teamBObj = state.teams.find(t => t.name === m.teamB);
@@ -4232,6 +4424,8 @@
     function render() {
         recalculateAllTeamsFromCompletedMatches();
         renderVisitorAnalytics();
+        renderLivePanel();
+        renderAutoTodaySchedule();
         renderExtraTodayMatches();
         renderKnockoutSection();
         renderCompletedMatches();
@@ -4317,9 +4511,9 @@
             }
 
             if(m.status === 'live') {
-                liveContainer.innerHTML = `<button class="cta-live-btn" onclick="openLiveStream()">🔴 খেলা শুরু হয়েছে • লাইভ স্কোর ও ভিডিও দেখুন</button>`;
+                liveContainer.innerHTML = `<div class="cta-live-btn" style="cursor:default;">🔴 লাইভ খেলা চলছে • নিচে সরাসরি স্কোর দেখুন</div>`;
             } else if (m.isSettled) {
-                liveContainer.innerHTML = `<button class="cta-live-btn offline-state" style="cursor:pointer;" onclick="openLiveStream()">🏆 ম্যাচ সমাপ্ত: ${m.winnerName} জয়ী (স্কোরকার্ড দেখুন)</button>`;
+                liveContainer.innerHTML = `<div class="cta-live-btn offline-state">🏆 ম্যাচ সমাপ্ত: ${m.winnerName} জয়ী (নিচে স্কোরকার্ড দেখুন)</div>`;
             } else {
                 liveContainer.innerHTML = `<div class="cta-live-btn offline-state">⏳ নির্ধারিত সময়ে খেলা শুরু হবে</div>`;
             }
