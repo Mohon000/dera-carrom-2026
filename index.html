@@ -1413,67 +1413,6 @@
             line-height: 1.5;
         }
 
-    
-        .robin-toggle-box {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            background: #eef2ff;
-            border: 1.5px solid #93c5fd;
-            border-radius: 12px;
-            padding: 10px 12px;
-            margin-bottom: 10px;
-        }
-        .robin-toggle-title {
-            font-size: 0.86rem;
-            font-weight: 800;
-            color: #0f172a;
-        }
-        .robin-toggle-sub {
-            font-size: 0.72rem;
-            color: #475569;
-            margin-top: 2px;
-        }
-        .robin-switch {
-            position: relative;
-            display: inline-block;
-            width: 52px;
-            height: 28px;
-            flex-shrink: 0;
-        }
-        .robin-switch input {
-            opacity: 0;
-            width: 0;
-            height: 0;
-        }
-        .robin-slider {
-            position: absolute;
-            cursor: pointer;
-            inset: 0;
-            background-color: #94a3b8;
-            transition: .25s;
-            border-radius: 28px;
-        }
-        .robin-slider:before {
-            position: absolute;
-            content: "";
-            height: 22px;
-            width: 22px;
-            left: 3px;
-            bottom: 3px;
-            background-color: white;
-            transition: .25s;
-            border-radius: 50%;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.25);
-        }
-        .robin-switch input:checked + .robin-slider {
-            background-color: #16a34a;
-        }
-        .robin-switch input:checked + .robin-slider:before {
-            transform: translateX(24px);
-        }
-
     </style>
 </head>
 <body>
@@ -2039,17 +1978,6 @@
                     </label>
                 </div>
 
-                <div class="robin-toggle-box">
-                    <div>
-                        <div class="robin-toggle-title">📅 রবিন রাউন্ড শিডিউল সেকশন (ON / OFF)</div>
-                        <div class="robin-toggle-sub" id="robin-section-toggle-status">OFF করলে হোম পেজে রবিন রাউন্ডের শিডিউল কার্ড লুকানো থাকবে</div>
-                    </div>
-                    <label class="robin-switch" title="রবিন রাউন্ড শিডিউল অন/অফ">
-                        <input type="checkbox" id="chk-robin-schedule-section" checked onchange="toggleRobinScheduleSection(this.checked)">
-                        <span class="robin-slider"></span>
-                    </label>
-                </div>
-
                 <div class="m-field">
                     <label>টুর্নামেন্ট শুরুর তারিখ (প্রতিদিন ২টি স্লট: সন্ধ্যা ৬:৩০ ও রাত ৮:৩০ • একই দিনে ১ টিমের ২ খেলা নেই):</label>
                     <input type="date" id="lottery-start-date">
@@ -2436,7 +2364,6 @@
         latestAlert: { id: 0, text: "" },
         liveScheduleDraw: {
             publishedMatches: [],
-            showRobinScheduleSection: true,
             roundVisibility: { robin: true, semi: false, final: false }
         }
     };
@@ -2465,7 +2392,6 @@
             latestAlert: state.latestAlert || { id: 0, text: "" },
             liveScheduleDraw: state.liveScheduleDraw || {
                 publishedMatches: [],
-                showRobinScheduleSection: true,
                 roundVisibility: { robin: true, semi: false, final: false }
             }
         };
@@ -2546,7 +2472,6 @@
         const cSched = cloudData.liveScheduleDraw || {};
         state.liveScheduleDraw = {
             publishedMatches: Array.isArray(cSched.publishedMatches) ? cSched.publishedMatches : [],
-            showRobinScheduleSection: cSched.showRobinScheduleSection !== undefined ? Boolean(cSched.showRobinScheduleSection) : true,
             roundVisibility: {
                 robin: cSched.roundVisibility && cSched.roundVisibility.robin !== undefined ? Boolean(cSched.roundVisibility.robin) : true,
                 semi: cSched.roundVisibility && cSched.roundVisibility.semi !== undefined ? Boolean(cSched.roundVisibility.semi) : false,
@@ -2583,16 +2508,6 @@
             semi: sChk ? sChk.checked : false,
             final: fChk ? fChk.checked : false
         };
-        syncStateToCloud();
-    }
-
-    function toggleRobinScheduleSection(isEnabled) {
-        if (!state.liveScheduleDraw) {
-            state.liveScheduleDraw = { publishedMatches: [], showRobinScheduleSection: true, roundVisibility: { robin: true, semi: false, final: false } };
-        }
-        state.liveScheduleDraw.showRobinScheduleSection = Boolean(isEnabled);
-        renderAutoTodaySchedule();
-        renderLiveLotteryAdminUI();
         syncStateToCloud();
     }
 
@@ -2837,17 +2752,6 @@
         if (rChk) rChk.checked = Boolean(vis.robin);
         if (sChk) sChk.checked = Boolean(vis.semi);
         if (fChk) fChk.checked = Boolean(vis.final);
-        const showRobinSec = state.liveScheduleDraw.showRobinScheduleSection !== undefined
-            ? Boolean(state.liveScheduleDraw.showRobinScheduleSection)
-            : true;
-        const robinSecChk = document.getElementById('chk-robin-schedule-section');
-        if (robinSecChk) robinSecChk.checked = showRobinSec;
-        const robinSecStatus = document.getElementById('robin-section-toggle-status');
-        if (robinSecStatus) {
-            robinSecStatus.innerText = showRobinSec
-                ? 'বর্তমানে ON (হোম পেজে রবিন রাউন্ড শিডিউল দেখাচ্ছে)'
-                : 'বর্তমানে OFF (হোম পেজে রবিন রাউন্ড শিডিউল লুকানো আছে)';
-        }
 
         const qStatus = document.getElementById('live-lottery-queue-status');
         if (qStatus) {
@@ -3317,7 +3221,6 @@
                 const stageLabel = getRoundLabelBangla(m.roundType || "robin");
                 const detailBoxId = `team-match-detail-${m.id || mIdx}-${mIdx}`;
 
-                // Build game-by-game summary pills
                 const gameSummaryHtml = (m.gameScores && m.gameScores.length > 0)
                     ? `<div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:6px;">` +
                       m.gameScores.map(g => {
@@ -3328,7 +3231,6 @@
                       `</div>`
                     : '';
 
-                // Build detailed board-by-board hit breakdown grouped by game
                 let boardDetailsHtml = '';
                 const hitsList = Array.isArray(m.hits) ? m.hits : [];
                 if (hitsList.length > 0) {
@@ -4208,7 +4110,6 @@
         }
 
         const currentGameNo = (m.gameScores ? m.gameScores.length : 0) + 1;
-        // Show latest hits on top
         const reversedItems = hits.map((h, idx) => ({ h, idx })).reverse();
 
         listEl.innerHTML = reversedItems.map(({ h, idx }) => {
@@ -4630,14 +4531,6 @@
         const container = document.getElementById('auto-today-schedule-container');
         if (!container) return;
 
-        const showRobinSec = state.liveScheduleDraw && state.liveScheduleDraw.showRobinScheduleSection !== undefined
-            ? Boolean(state.liveScheduleDraw.showRobinScheduleSection)
-            : true;
-        if (!showRobinSec) {
-            container.innerHTML = '';
-            return;
-        }
-
         const pub = (state.liveScheduleDraw && Array.isArray(state.liveScheduleDraw.publishedMatches))
             ? state.liveScheduleDraw.publishedMatches
             : [];
@@ -4650,7 +4543,6 @@
         const todayKey = getTodayDateKey();
         const { formattedDate: todayBnFormatted, dayName: todayDayName } = formatDateBangla(todayKey);
 
-        // Normalize Bangla/English digits and spaces for reliable date matching
         const normalizeDateStr = (str) => {
             if (!str) return '';
             const bnToEn = { '০':'0','১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9' };
@@ -4665,10 +4557,8 @@
             return normMDate === normTodayBn || normMDate === normTodayIso || normMDate.includes(normTodayBn);
         });
 
-        // Fallback: if no exact match for today's date (e.g., tournament starts in future or shifted), show next upcoming scheduled date's matches
         let headerTitle = `📅 আজকের নির্ধারিত খেলা (${todayBnFormatted}, ${todayDayName})`;
         if (todaysMatches.length === 0) {
-            // Find the earliest upcoming or first available scheduled date group
             const firstMatchWithDate = pub.find(m => m.date);
             if (firstMatchWithDate) {
                 const targetNormDate = normalizeDateStr(firstMatchWithDate.date);
@@ -5041,22 +4931,21 @@
                 const g3 = gs[2] || { scoreA: '', scoreB: '' };
 
                 return `
-                <div style="background:#f8fafc; padding:9px 10px; border-radius:10px; border:1px solid #cbd5e1; margin-bottom:8px; font-size:0.8rem;">
+                <div style="background:#f8fafc; padding:8px 10px; border-radius:10px; border:1px solid #cbd5e1; margin-bottom:6px; font-size:0.8rem;">
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
                         <div>
-                            <span style="background:#e0e7ff; color:#1e3a8a; padding:1px 6px; border-radius:6px; font-size:0.7rem; font-weight:800;">${getRoundLabelBangla(rType)}</span>
-                            <strong style="display:block; margin-top:2px; color:#0f172a;">${escapeHtml(match.teamA)} (${match.scoreA}) - (${match.scoreB}) ${escapeHtml(match.teamB)}</strong>
-                            <span style="font-size:0.7rem; color:#64748b;">📅 ${escapeHtml(match.date || '')} • বিজয়ী: ${escapeHtml(match.winner || '')}</span>
+                            <strong>${escapeHtml(match.teamA)} vs ${escapeHtml(match.teamB)}</strong>
+                            <div style="font-size:0.72rem; color:var(--succ);">🏆 ${escapeHtml(match.winner)} (${match.scoreA}-${match.scoreB} গেম) • ${escapeHtml(getRoundLabelBangla(rType))}</div>
                         </div>
                         <div style="display:flex; gap:4px; flex-shrink:0;">
-                            <button type="button" onclick="toggleEditCompletedMatch(${match.id})" style="background:#0284c7; color:#fff; border:none; padding:5px 9px; border-radius:6px; font-size:0.74rem; font-weight:700; cursor:pointer;">✏️ Edit</button>
-                            <button type="button" onclick="deleteCompletedMatch(${match.id})" style="background:#dc2626; color:#fff; border:none; padding:5px 8px; border-radius:6px; font-size:0.74rem; font-weight:700; cursor:pointer;">✕</button>
+                            <button type="button" onclick="toggleEditCompletedMatch(${match.id})" style="background:#0284c7; color:#fff; border:none; padding:4px 8px; border-radius:6px; font-weight:700; cursor:pointer;">✏️ Edit</button>
+                            <button type="button" onclick="deleteCompletedMatch(${match.id})" style="background:#dc2626; color:#fff; border:none; padding:4px 8px; border-radius:6px; font-weight:700; cursor:pointer;">✕</button>
                         </div>
                     </div>
 
-                    <div id="edit-comp-box-${match.id}" style="display:none; margin-top:8px; padding-top:8px; border-top:1px dashed #94a3b8; background:#fff; padding:9px; border-radius:8px;">
-                        <div style="margin-bottom:6px;">
-                            <label style="font-size:0.72rem; font-weight:700; color:#334155;">ম্যাচের পর্ব:</label>
+                    <div id="edit-comp-box-${match.id}" style="display:none; margin-top:8px; padding-top:8px; border-top:1px dashed #94a3b8; background:#fff; padding:8px; border-radius:8px;">
+                        <div class="m-field" style="margin-bottom:6px;">
+                            <label style="font-size:0.7rem; font-weight:700;">পর্ব:</label>
                             <select id="edit-comp-round-${match.id}" style="padding:5px; font-size:0.76rem;">
                                 <option value="robin" ${rType === 'robin' ? 'selected' : ''}>রবিন রাউন্ড</option>
                                 <option value="sf1" ${rType === 'sf1' ? 'selected' : ''}>১ম সেমিফাইনাল</option>
@@ -5064,43 +4953,27 @@
                                 <option value="final" ${rType === 'final' ? 'selected' : ''}>গ্র্যান্ড ফাইনাল</option>
                             </select>
                         </div>
-                        <div style="font-size:0.72rem; font-weight:700; color:#1e3a8a; margin-bottom:4px;">প্রতি গেমের পয়েন্ট (${escapeHtml(match.teamA)} vs ${escapeHtml(match.teamB)}):</div>
+                        <div style="font-size:0.7rem; font-weight:700; color:#334155; margin-bottom:3px;">গেম ১ (${escapeHtml(match.teamA)} vs ${escapeHtml(match.teamB)}):</div>
                         <div class="m-2col" style="margin-bottom:5px;">
-                            <div>
-                                <label style="font-size:0.68rem;">গেম ১ (${escapeHtml(match.teamA)}):</label>
-                                <input type="number" id="edit-comp-g1A-${match.id}" value="${g1.scoreA}" min="0" max="29" style="padding:5px; font-size:0.76rem;">
-                            </div>
-                            <div>
-                                <label style="font-size:0.68rem;">গেম ১ (${escapeHtml(match.teamB)}):</label>
-                                <input type="number" id="edit-comp-g1B-${match.id}" value="${g1.scoreB}" min="0" max="29" style="padding:5px; font-size:0.76rem;">
-                            </div>
+                            <input type="number" id="edit-comp-g1A-${match.id}" value="${g1.scoreA}" min="0" max="29" style="padding:5px; font-size:0.76rem;">
+                            <input type="number" id="edit-comp-g1B-${match.id}" value="${g1.scoreB}" min="0" max="29" style="padding:5px; font-size:0.76rem;">
                         </div>
+                        <div style="font-size:0.7rem; font-weight:700; color:#334155; margin-bottom:3px;">গেম ২:</div>
                         <div class="m-2col" style="margin-bottom:5px;">
-                            <div>
-                                <label style="font-size:0.68rem;">গেম ২ (${escapeHtml(match.teamA)}):</label>
-                                <input type="number" id="edit-comp-g2A-${match.id}" value="${g2.scoreA}" min="0" max="29" style="padding:5px; font-size:0.76rem;">
-                            </div>
-                            <div>
-                                <label style="font-size:0.68rem;">গেম ২ (${escapeHtml(match.teamB)}):</label>
-                                <input type="number" id="edit-comp-g2B-${match.id}" value="${g2.scoreB}" min="0" max="29" style="padding:5px; font-size:0.76rem;">
-                            </div>
+                            <input type="number" id="edit-comp-g2A-${match.id}" value="${g2.scoreA}" min="0" max="29" style="padding:5px; font-size:0.76rem;">
+                            <input type="number" id="edit-comp-g2B-${match.id}" value="${g2.scoreB}" min="0" max="29" style="padding:5px; font-size:0.76rem;">
+                        </div>
+                        <div style="font-size:0.7rem; font-weight:700; color:#334155; margin-bottom:3px;">গেম ৩ (ঐচ্ছিক):</div>
+                        <div class="m-2col" style="margin-bottom:6px;">
+                            <input type="number" id="edit-comp-g3A-${match.id}" value="${g3.scoreA !== undefined ? g3.scoreA : ''}" min="0" max="29" placeholder="টিম ১" style="padding:5px; font-size:0.76rem;">
+                            <input type="number" id="edit-comp-g3B-${match.id}" value="${g3.scoreB !== undefined ? g3.scoreB : ''}" min="0" max="29" placeholder="টিম ২" style="padding:5px; font-size:0.76rem;">
                         </div>
                         <div class="m-2col" style="margin-bottom:6px;">
-                            <div>
-                                <label style="font-size:0.68rem;">গেম ৩ (${escapeHtml(match.teamA)} - ঐচ্ছিক):</label>
-                                <input type="number" id="edit-comp-g3A-${match.id}" value="${g3.scoreA !== '' && g3.scoreA !== undefined ? g3.scoreA : ''}" min="0" max="29" placeholder="ঐচ্ছিক" style="padding:5px; font-size:0.76rem;">
-                            </div>
-                            <div>
-                                <label style="font-size:0.68rem;">গেম ৩ (${escapeHtml(match.teamB)} - ঐচ্ছিক):</label>
-                                <input type="number" id="edit-comp-g3B-${match.id}" value="${g3.scoreB !== '' && g3.scoreB !== undefined ? g3.scoreB : ''}" min="0" max="29" placeholder="ঐচ্ছিক" style="padding:5px; font-size:0.76rem;">
-                            </div>
-                        </div>
-                        <div class="m-2col" style="margin-bottom:6px;">
-                            <input type="text" id="edit-comp-yt-${match.id}" value="${escapeHtml(match.ytUrl || '')}" placeholder="YouTube লিংক" style="padding:5px; font-size:0.74rem;">
-                            <input type="text" id="edit-comp-fb-${match.id}" value="${escapeHtml(match.fbUrl || '')}" placeholder="Facebook লিংক" style="padding:5px; font-size:0.74rem;">
+                            <input type="text" id="edit-comp-yt-${match.id}" value="${escapeHtml(match.ytUrl || '')}" placeholder="YouTube URL" style="padding:5px; font-size:0.74rem;">
+                            <input type="text" id="edit-comp-fb-${match.id}" value="${escapeHtml(match.fbUrl || '')}" placeholder="Facebook URL" style="padding:5px; font-size:0.74rem;">
                         </div>
                         <div style="display:flex; gap:6px;">
-                            <button type="button" onclick="saveEditedCompletedMatch(${match.id})" style="flex:1; background:#16a34a; color:#fff; border:none; padding:6px; border-radius:6px; font-weight:700; cursor:pointer; font-size:0.76rem;">💾 পরিবর্তন সেভ করুন</button>
+                            <button type="button" onclick="saveEditedCompletedMatch(${match.id})" style="flex:1; background:#16a34a; color:#fff; border:none; padding:6px; border-radius:6px; font-weight:700; cursor:pointer; font-size:0.76rem;">💾 আপডেট ও টেবিল সিঙ্ক</button>
                             <button type="button" onclick="toggleEditCompletedMatch(${match.id})" style="background:#64748b; color:#fff; border:none; padding:6px 10px; border-radius:6px; font-weight:700; cursor:pointer; font-size:0.76rem;">বাতিল</button>
                         </div>
                     </div>
@@ -5110,16 +4983,280 @@
         }
     }
 
+    function readImageAsDataUrl(fileInput, callback) {
+        const file = fileInput.files[0];
+        if (!file) { callback(null); return; }
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const img = new Image();
+            img.onload = function() {
+                const canvas = document.createElement('canvas');
+                const maxW = 320;
+                const scale = Math.min(1, maxW / img.width);
+                canvas.width = img.width * scale;
+                canvas.height = img.height * scale;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                callback(canvas.toDataURL('image/jpeg', 0.72));
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function loadTeamForEdit() {
+        const idx = parseInt(document.getElementById('edit-team-select').value);
+        const t = state.teams[idx];
+        if (!t) return;
+        document.getElementById('edit-team-name').value = t.name;
+        document.getElementById('edit-team-p1-name').value = t.p1Name;
+        document.getElementById('edit-team-p2-name').value = t.p2Name;
+        document.getElementById('edit-team-p1-file').value = '';
+        document.getElementById('edit-team-p2-file').value = '';
+    }
+
+    function saveEditedTeam() {
+        const idx = parseInt(document.getElementById('edit-team-select').value);
+        const t = state.teams[idx];
+        if (!t) return;
+
+        const oldName = t.name;
+        const newName = document.getElementById('edit-team-name').value.trim();
+        const newP1Name = document.getElementById('edit-team-p1-name').value.trim();
+        const newP2Name = document.getElementById('edit-team-p2-name').value.trim();
+        const p1File = document.getElementById('edit-team-p1-file');
+        const p2File = document.getElementById('edit-team-p2-file');
+
+        if (!newName || !newP1Name || !newP2Name) {
+            alert("দলের নাম ও দুই খেলোয়াড়ের নাম দিন!");
+            return;
+        }
+
+        readImageAsDataUrl(p1File, (img1) => {
+            readImageAsDataUrl(p2File, (img2) => {
+                t.name = newName;
+                t.p1Name = newP1Name;
+                t.p2Name = newP2Name;
+                if (img1) t.p1 = img1;
+                if (img2) t.p2 = img2;
+
+                if (oldName !== newName) {
+                    if (state.currentMatch.teamA === oldName) state.currentMatch.teamA = newName;
+                    if (state.currentMatch.teamB === oldName) state.currentMatch.teamB = newName;
+                    state.completedMatches.forEach(m => {
+                        if (m.teamA === oldName) m.teamA = newName;
+                        if (m.teamB === oldName) m.teamB = newName;
+                        if (m.winner === oldName) m.winner = newName;
+                    });
+                }
+
+                broadcastPushNotification(`🖼️ দল আপডেট হয়েছে: ${newName}`);
+                alert("✅ দলের তথ্য আপডেট হয়েছে!");
+            });
+        });
+    }
+
+    function addTeam() {
+        const name = document.getElementById('new-team-name').value.trim();
+        const p1Name = document.getElementById('new-team-p1-name').value.trim();
+        const p2Name = document.getElementById('new-team-p2-name').value.trim();
+        const p1File = document.getElementById('new-team-p1-file');
+        const p2File = document.getElementById('new-team-p2-file');
+
+        if (!name || !p1Name || !p2Name) {
+            alert("দলের নাম ও দুই খেলোয়াড়ের নাম লিখুন!");
+            return;
+        }
+
+        const fallbackImg = "https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?auto=format&fit=crop&w=200&q=80";
+        readImageAsDataUrl(p1File, (img1) => {
+            readImageAsDataUrl(p2File, (img2) => {
+                state.teams.push({
+                    name, p1Name, p2Name,
+                    p1: img1 || fallbackImg,
+                    p2: img2 || fallbackImg,
+                    played: 0, won: 0, lost: 0, points: 0, netMargin: 0
+                });
+                document.getElementById('new-team-name').value = '';
+                document.getElementById('new-team-p1-name').value = '';
+                document.getElementById('new-team-p2-name').value = '';
+                p1File.value = '';
+                p2File.value = '';
+                broadcastPushNotification(`➕ নতুন দল যুক্ত হয়েছে: ${name}`);
+                alert("✅ নতুন দল যুক্ত হয়েছে!");
+            });
+        });
+    }
+
+    function postNotice() {
+        const text = document.getElementById('notice-input').value.trim();
+        if (!text) return;
+        addNotice(text, true);
+        document.getElementById('notice-input').value = '';
+    }
+
+    function addNotice(text, showAlert) {
+        const time = new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' });
+        state.notices.unshift({ id: Date.now(), text, time });
+        if (showAlert) {
+            broadcastPushNotification(`📢 নতুন নোটিশ: ${text}`);
+            alert("✅ নোটিশ প্রকাশিত হয়েছে!");
+        }
+    }
+
+    function deleteNoticeItem(noticeId) {
+        if (!confirm("এই নোটিশটি মুছে ফেলবেন?")) return;
+        state.notices = (state.notices || []).filter(n => n.id !== noticeId);
+        render();
+        syncStateToCloud();
+    }
+
+    function toggleEditNoticeItem(noticeId) {
+        const box = document.getElementById(`edit-notice-box-${noticeId}`);
+        if (!box) return;
+        box.style.display = (box.style.display === 'none' || !box.style.display) ? 'block' : 'none';
+    }
+
+    function saveEditedNoticeItem(noticeId) {
+        const idx = (state.notices || []).findIndex(n => n.id === noticeId);
+        if (idx === -1) return;
+        const inp = document.getElementById(`edit-notice-input-${noticeId}`);
+        const newText = inp ? inp.value.trim() : '';
+        if (!newText) {
+            alert("নোটিশের লেখা খালি রাখা যাবে না!");
+            return;
+        }
+        state.notices[idx].text = newText;
+        render();
+        syncStateToCloud();
+        alert("✅ নোটিশ আপডেট হয়েছে!");
+    }
+
+    function openRulesModal() {
+        const bodyEl = document.getElementById('rules-modal-body');
+        if (!bodyEl) return;
+        const rules = (state.rules && state.rules.length > 0) ? state.rules : defaultState.rules;
+        bodyEl.innerHTML = `
+            <div class="rules-list-box">
+                <ol style="margin:0; padding-left:18px;">
+                    ${rules.map(r => `<li>${escapeHtml(r.text)}</li>`).join('')}
+                </ol>
+            </div>
+        `;
+        document.getElementById('rules-modal').style.display = 'flex';
+    }
+
+    function closeRulesModal() {
+        document.getElementById('rules-modal').style.display = 'none';
+    }
+
+    function addRuleItem() {
+        const inp = document.getElementById('rule-input');
+        const text = inp ? inp.value.trim() : '';
+        if (!text) {
+            alert("নিয়মাবলীর লেখা লিখুন!");
+            return;
+        }
+        if (!Array.isArray(state.rules)) state.rules = [];
+        state.rules.push({ id: Date.now(), text });
+        inp.value = '';
+        render();
+        syncStateToCloud();
+        alert("✅ নতুন নিয়মাবলী যুক্ত হয়েছে!");
+    }
+
+    function deleteRuleItem(ruleId) {
+        if (!confirm("এই নিয়মটি মুছে ফেলবেন?")) return;
+        state.rules = (state.rules || []).filter(r => r.id !== ruleId);
+        render();
+        syncStateToCloud();
+    }
+
+    function toggleEditRuleItem(ruleId) {
+        const box = document.getElementById(`edit-rule-box-${ruleId}`);
+        if (!box) return;
+        box.style.display = (box.style.display === 'none' || !box.style.display) ? 'block' : 'none';
+    }
+
+    function saveEditedRuleItem(ruleId) {
+        const idx = (state.rules || []).findIndex(r => r.id === ruleId);
+        if (idx === -1) return;
+        const inp = document.getElementById(`edit-rule-input-${ruleId}`);
+        const newText = inp ? inp.value.trim() : '';
+        if (!newText) {
+            alert("নিয়মের লেখা খালি রাখা যাবে না!");
+            return;
+        }
+        state.rules[idx].text = newText;
+        render();
+        syncStateToCloud();
+        alert("✅ নিয়মাবলী আপডেট হয়েছে!");
+    }
+
+    function createSocialPost() {
+        const author = document.getElementById('post-author').value.trim() || (state.currentUser ? state.currentUser.name : 'দর্শক');
+        const text = document.getElementById('post-text').value.trim();
+        const fileInput = document.getElementById('post-image-file');
+
+        if (!text && !fileInput.files[0]) {
+            alert("মন্তব্য লিখুন অথবা একটি ছবি নির্বাচন করুন!");
+            return;
+        }
+
+        const time = new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' });
+        const emojis = ['🔥', '🏆', '👏', '❤️', '🎯'];
+
+        readImageAsDataUrl(fileInput, (imageData) => {
+            const reactions = {};
+            emojis.forEach(e => reactions[e] = []);
+
+            state.posts.unshift({
+                id: Date.now(),
+                author, text, image: imageData, time, reactions
+            });
+
+            document.getElementById('post-text').value = '';
+            fileInput.value = '';
+            broadcastPushNotification(`📸 ${author} গ্যালারিতে নতুন পোস্ট দিয়েছেন!`);
+        });
+    }
+
+    function toggleReaction(postId, emoji) {
+        const userName = state.currentUser ? state.currentUser.name : 'অতিথি';
+        const post = state.posts.find(p => p.id === postId);
+        if (!post) return;
+        if (!post.reactions) post.reactions = {};
+        if (!post.reactions[emoji]) post.reactions[emoji] = [];
+
+        const idx = post.reactions[emoji].indexOf(userName);
+        if (idx > -1) {
+            post.reactions[emoji].splice(idx, 1);
+        } else {
+            post.reactions[emoji].push(userName);
+        }
+        syncStateToCloud();
+    }
+
+    function animateMatchupNames() {
+        document.querySelectorAll('.m-team-pill, .m-player-unit span, .m-sb-tname').forEach(el => {
+            el.classList.remove('anim-name-slide');
+            void el.offsetWidth;
+            el.classList.add('anim-name-slide');
+        });
+    }
+
+    function toggleScoreboardFullscreen() {
+        const sb = document.getElementById('home-live-scoreboard');
+        const btn = document.getElementById('sb-fullscreen-btn');
+        if (!sb) return;
+        const isFs = sb.classList.toggle('is-fullscreen');
+        if (btn) {
+            btn.innerText = isFs ? '✕ বের হন' : '⛶ ফুল স্ক্রিন';
+        }
+    }
+
     function render() {
         recalculateAllTeamsFromCompletedMatches();
-        renderVisitorAnalytics();
-        renderLivePanel();
-        renderAutoTodaySchedule();
-        renderExtraTodayMatches();
-        renderKnockoutSection();
-        renderCompletedMatches();
-        renderVideoGallery();
-        renderLiveLotteryAdminUI();
 
         const sortedTeams = [...state.teams].sort((a, b) => {
             if (b.points !== a.points) return b.points - a.points;
@@ -5129,528 +5266,228 @@
         });
 
         const tbody = document.getElementById('table-body');
-        if (tbody) {
-            tbody.innerHTML = '';
-            sortedTeams.forEach((t, index) => {
-                const nrrStr = calculateNRR(t);
-                const nrrColor = parseFloat(nrrStr) > 0 ? 'var(--succ)' : (parseFloat(nrrStr) < 0 ? 'var(--brand-red)' : '#64748b');
-                tbody.innerHTML += `
-                    <tr>
-                        <td><span class="rank-circle ${index < 4 ? 'rank-top' : ''}">${index + 1}</span></td>
-                        <td class="team-cell-mobile" onclick="openTeamDetailsModal('${t.name}')">
-                            <div class="team-name-row">${t.name}</div>
-                            <div class="team-players-sub">
-                                <span class="mini-avatar-tag"><img src="${t.p1}">${t.p1Name}</span>
-                                <span class="mini-avatar-tag"><img src="${t.p2}">${t.p2Name}</span>
-                            </div>
-                        </td>
-                        <td>${t.played}</td>
-                        <td style="color:var(--succ); font-weight:700;">${t.won}</td>
-                        <td style="color:var(--brand-red);">${t.lost}</td>
-                        <td><span class="pts-pill">${t.points}</span></td>
-                        <td style="font-weight:700; font-size:0.8rem; color:${nrrColor};">${nrrStr}</td>
-                    </tr>
-                `;
-            });
+        tbody.innerHTML = sortedTeams.map((t, i) => `
+            <tr>
+                <td><span class="rank-circle ${i < 4 ? 'rank-top' : ''}">${i + 1}</span></td>
+                <td class="team-cell-mobile" onclick="openTeamDetailsModal('${t.name}')">
+                    <div class="team-name-row">${t.name} ▸</div>
+                    <div class="team-players-sub">
+                        <span class="mini-avatar-tag"><img src="${t.p1}">${t.p1Name}</span>
+                        <span class="mini-avatar-tag"><img src="${t.p2}">${t.p2Name}</span>
+                    </div>
+                </td>
+                <td>${t.played}</td>
+                <td style="color:var(--succ); font-weight:700;">${t.won}</td>
+                <td style="color:var(--brand-red); font-weight:700;">${t.lost}</td>
+                <td><span class="pts-pill">${t.points}</span></td>
+                <td style="font-size:0.78rem; font-weight:700;">${calculateNRR(t)}</td>
+            </tr>
+        `).join('');
+
+        renderAutoTodaySchedule();
+        renderExtraTodayMatches();
+        renderKnockoutSection();
+        renderCompletedMatches();
+        renderVideoGallery();
+
+        const teamOptions = `<option value="">-- দল নির্বাচন --</option>` + 
+            state.teams.map(t => `<option value="${t.name}">${t.name}</option>`).join('');
+
+        ['match-teamA', 'match-teamB', 'extra-match-teamA', 'extra-match-teamB', 'archive-teamA', 'archive-teamB',
+         'sf1-teamA', 'sf1-teamB', 'sf2-teamA', 'sf2-teamB', 'final-teamA', 'final-teamB'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                const prev = el.value;
+                el.innerHTML = teamOptions;
+                if (prev) el.value = prev;
+            }
+        });
+
+        const editSelect = document.getElementById('edit-team-select');
+        if (editSelect) {
+            const prevEdit = editSelect.value || "0";
+            editSelect.innerHTML = state.teams.map((t, idx) => `<option value="${idx}">${t.name}</option>`).join('');
+            editSelect.value = prevEdit;
+            if (!document.getElementById('edit-team-name').value) loadTeamForEdit();
         }
 
         const m = state.currentMatch;
-        const hasMatchSelected = Boolean(m.teamA && m.teamB && m.status !== "none");
+        document.getElementById('match-round-type').value = m.roundType || "robin";
+        document.getElementById('match-teamA').value = m.teamA || "";
+        document.getElementById('match-teamB').value = m.teamB || "";
+        document.getElementById('match-time-input').value = m.time || "";
+        document.getElementById('match-status').value = m.status || "none";
+        document.getElementById('yt-video-url').value = m.ytUrl || "";
+        document.getElementById('fb-video-url').value = m.fbUrl || "";
 
-        // First top hero match card intentionally removed per user request
+        const ko = state.knockoutStage;
+        document.getElementById('ko-stage-select').value = ko.stage || "robin";
+        document.getElementById('sf1-teamA').value = ko.sf1.teamA || "";
+        document.getElementById('sf1-teamB').value = ko.sf1.teamB || "";
+        document.getElementById('sf1-time').value = ko.sf1.time || "";
+        document.getElementById('sf2-teamA').value = ko.sf2.teamA || "";
+        document.getElementById('sf2-teamB').value = ko.sf2.teamB || "";
+        document.getElementById('sf2-time').value = ko.sf2.time || "";
+        document.getElementById('final-teamA').value = ko.final.teamA || "";
+        document.getElementById('final-teamB').value = ko.final.teamB || "";
+        document.getElementById('final-time').value = ko.final.time || "";
 
-        // Admin Controls Sync
-        const gamesWonA = m.gamesWonA || 0;
-        const gamesWonB = m.gamesWonB || 0;
-        const currentGameNo = (m.gameScores ? m.gameScores.length : 0) + 1;
-        document.getElementById('admin-series-score').innerText = `${gamesWonA} - ${gamesWonB}`;
-        document.getElementById('admin-current-game-label').innerText = m.isSettled ? 'সিরিজ সমাপ্ত' : `গেম #${currentGameNo}`;
-        const gamesHistEl = document.getElementById('admin-games-history-strip');
-        if (gamesHistEl) {
-            gamesHistEl.innerText = (m.gameScores && m.gameScores.length > 0)
-                ? 'সম্পন্ন গেম: ' + m.gameScores.map(g => `গেম ${g.gameNo} (${g.scoreA}-${g.scoreB})`).join(' | ')
-                : '';
-        }
+        populateRotationDropdowns();
+        updatePointWinnerButtonsUI();
+        updateHitPreview();
 
         document.getElementById('admin-live-nameA').innerText = m.teamA || "টিম ১";
         document.getElementById('admin-live-nameB').innerText = m.teamB || "টিম ২";
         document.getElementById('admin-live-scoreA').innerText = m.scoreA;
         document.getElementById('admin-live-scoreB').innerText = m.scoreB;
-        document.getElementById('admin-hit-count').innerText = (m.hits ? m.hits.length : 0) + 1;
+        document.getElementById('admin-hit-count').innerText = m.hits.length + 1;
+        document.getElementById('admin-series-score').innerText = `${m.gamesWonA || 0} - ${m.gamesWonB || 0}`;
+        document.getElementById('admin-current-game-label').innerText = `গেম #${(m.gameScores ? m.gameScores.length : 0) + 1}`;
+        const gamesHistEl = document.getElementById('admin-games-history-strip');
+        if (gamesHistEl) {
+            gamesHistEl.innerText = (m.gameScores && m.gameScores.length > 0)
+                ? 'সম্পন্ন গেম: ' + m.gameScores.map(g => `গেম #${g.gameNo} (${g.scoreA}-${g.scoreB})`).join(' • ')
+                : '';
+        }
         renderRunningCompletedGamesEditor();
         renderAdminLiveHitsList();
 
+        const strikerInfoEl = document.getElementById('admin-auto-striker-info');
+        if (m.teamA && m.teamB && m.rotationOrder.length === 4) {
+            const cur = m.rotationOrder[m.currentTurnIdx];
+            const curTeam = cur.teamSide === 'A' ? m.teamA : m.teamB;
+            strikerInfoEl.innerText = `🔴 বর্তমান হিট: ${cur.playerName} (${curTeam})`;
+        } else {
+            strikerInfoEl.innerText = `⏸️ দল নির্ধারিত হয়নি`;
+        }
+
         document.getElementById('res-sum-teamA').innerText = m.teamA || "টিম ১";
         document.getElementById('res-sum-teamB').innerText = m.teamB || "টিম ২";
-        document.getElementById('res-sum-scoreA').innerText = `${gamesWonA} গেম (${m.scoreA})`;
-        document.getElementById('res-sum-scoreB').innerText = `${gamesWonB} গেম (${m.scoreB})`;
-
-        const statusTextEl = document.getElementById('res-sum-status-text');
-        if (!m.teamA || !m.teamB) {
-            statusTextEl.innerText = `⏸️ খেলা এখনো শুরু হয়নি`;
-        } else if (m.isSettled) {
-            statusTextEl.innerText = `🏆 ফলাফল চূড়ান্ত: ${m.winnerName} জয়ী (${gamesWonA}-${gamesWonB} গেম)`;
-        } else {
-            statusTextEl.innerText = `🏅 সিরিজ: ${m.teamA} ${gamesWonA} - ${gamesWonB} ${m.teamB} গেম | গেম #${currentGameNo} চলছে`;
-        }
-
-        const currentStriker = m.rotationOrder && m.rotationOrder[m.currentTurnIdx];
-        if (currentStriker && m.teamA && m.teamB) {
-            document.getElementById('admin-auto-striker-info').innerText = `🔴 বর্তমান স্ট্রাইক (#${currentStriker.pos}): ${currentStriker.playerName}`;
-        } else {
-            document.getElementById('admin-auto-striker-info').innerText = `⏸️ দল নির্ধারিত হয়নি`;
-        }
+        document.getElementById('res-sum-scoreA').innerText = m.scoreA;
+        document.getElementById('res-sum-scoreB').innerText = m.scoreB;
 
         const settledAlert = document.getElementById('match-settled-alert');
         const submitHitBtn = document.getElementById('btn-submit-hit');
+        const finishSingleGameBtn = document.getElementById('btn-finish-single-game');
         const forceFinishBtn = document.getElementById('btn-force-finish');
+        const statusText = document.getElementById('res-sum-status-text');
 
         if (m.isSettled) {
             settledAlert.style.display = 'block';
-            settledAlert.innerText = `🏆 বিজয়ী: ${m.winnerName} (${m.teamA} ${m.scoreA} - ${m.scoreB} ${m.teamB})`;
+            settledAlert.innerText = `✅ ম্যাচ নিষ্পত্তি হয়েছে! বিজয়ী: ${m.winnerName}`;
             submitHitBtn.disabled = true;
+            if (finishSingleGameBtn) finishSingleGameBtn.disabled = true;
             forceFinishBtn.disabled = true;
-            document.getElementById('btn-finish-single-game').disabled = true;
+            statusText.innerText = `🏆 চূড়ান্ত: ${m.winnerName} জয়ী`;
+        } else if (!m.teamA || !m.teamB) {
+            settledAlert.style.display = 'none';
+            submitHitBtn.disabled = true;
+            if (finishSingleGameBtn) finishSingleGameBtn.disabled = true;
+            forceFinishBtn.disabled = true;
+            statusText.innerText = '⏸️ কোনো ম্যাচ সেট করা হয়নি';
         } else {
             settledAlert.style.display = 'none';
-            submitHitBtn.disabled = !hasMatchSelected;
-            forceFinishBtn.disabled = !hasMatchSelected;
-            document.getElementById('btn-finish-single-game').disabled = !hasMatchSelected;
+            submitHitBtn.disabled = false;
+            if (finishSingleGameBtn) finishSingleGameBtn.disabled = false;
+            forceFinishBtn.disabled = false;
+            statusText.innerText = '🔴 লাইভ স্কোরিং চলছে';
         }
-
-        const teamOptionsWithBlank = `<option value="">-- এখনো নির্ধারিত নয় --</option>` +
-            state.teams.map(t => `<option value="${t.name}">${t.name}</option>`).join('');
-
-        const dropdownIds = [
-            'match-teamA', 'match-teamB',
-            'extra-match-teamA', 'extra-match-teamB',
-            'sf1-teamA', 'sf1-teamB', 'sf2-teamA', 'sf2-teamB', 'final-teamA', 'final-teamB',
-            'archive-teamA', 'archive-teamB'
-        ];
-        dropdownIds.forEach(id => {
-            const el = document.getElementById(id);
-            if (el) el.innerHTML = teamOptionsWithBlank;
-        });
-
-        const editSelect = document.getElementById('edit-team-select');
-        if (editSelect) {
-            editSelect.innerHTML = state.teams.map((t, idx) => `<option value="${idx}">${t.name}</option>`).join('');
-        }
-        
-        document.getElementById('match-round-type').value = m.roundType || "robin";
-        document.getElementById('match-teamA').value = m.teamA || "";
-        document.getElementById('match-teamB').value = m.teamB || "";
-        document.getElementById('match-time-input').value = m.time || "";
-        document.getElementById('yt-video-url').value = m.ytUrl || "";
-        document.getElementById('fb-video-url').value = m.fbUrl || "";
-
-        const ko = state.knockoutStage;
-        if (ko) {
-            document.getElementById('ko-stage-select').value = (ko.stage === "robin") ? "robin" : "knockout";
-            document.getElementById('sf1-teamA').value = (ko.sf1 && ko.sf1.teamA) || "";
-            document.getElementById('sf1-teamB').value = (ko.sf1 && ko.sf1.teamB) || "";
-            document.getElementById('sf1-time').value = (ko.sf1 && ko.sf1.time) || "";
-            document.getElementById('sf2-teamA').value = (ko.sf2 && ko.sf2.teamA) || "";
-            document.getElementById('sf2-teamB').value = (ko.sf2 && ko.sf2.teamB) || "";
-            document.getElementById('sf2-time').value = (ko.sf2 && ko.sf2.time) || "";
-            document.getElementById('final-teamA').value = (ko.final && ko.final.teamA) || "";
-            document.getElementById('final-teamB').value = (ko.final && ko.final.teamB) || "";
-            document.getElementById('final-time').value = (ko.final && ko.final.time) || "";
-        }
-
-        document.getElementById('match-status').value = m.status || "none";
-        populateRotationDropdowns();
-        updatePointWinnerButtonsUI();
-        updateHitPreview();
-        loadTeamForEdit();
 
         document.getElementById('follower-count').innerText = state.followers.length;
-        const fBox = document.getElementById('followers-list-box');
-        if (state.followers.length > 0) {
-            fBox.innerHTML = state.followers.map(f => `<span style="background:#e0f2fe; color:#0369a1; padding:2px 8px; border-radius:12px; font-size:0.75rem; font-weight:600;">👤 ${f.name}</span>`).join('');
-        }
+        document.getElementById('followers-list-box').innerHTML = state.followers.map(f => 
+            `<span style="background:#e0e7ff; color:var(--brand-blue); padding:3px 8px; border-radius:12px; font-size:0.76rem; font-weight:700;">${f.name}</span>`
+        ).join('');
 
-        renderNoticesAndRulesUI();
-
-        const socialFeed = document.getElementById('social-feed');
-        if(!state.posts || state.posts.length === 0) {
-            socialFeed.innerHTML = '<div class="mobile-card" style="text-align:center; color:var(--muted); font-size:0.86rem;">এখনো কোনো পোস্ট নেই। প্রথম পোস্টটি আপনিই করুন!</div>';
-        } else {
-            socialFeed.innerHTML = state.posts.map((p, idx) => `
-                <div class="feed-card">
-                    <div class="feed-top">
-                        <span>👤 ${escapeHtml(p.author)}</span>
-                        <small style="color:var(--muted); font-weight:500;">${p.time}</small>
-                    </div>
-                    ${p.text ? `<div class="feed-body-text">${escapeHtml(p.text)}</div>` : ''}
-                    ${p.image ? `<img src="${p.image}" class="feed-photo">` : ''}
-                    <div class="react-strip">
-                        <button class="react-chip-btn ${p.userReact === 'like' ? 'active' : ''}" onclick="toggleReaction(${idx}, 'like')">👍 ${p.likes || 0}</button>
-                        <button class="react-chip-btn ${p.userReact === 'dislike' ? 'active' : ''}" onclick="toggleReaction(${idx}, 'dislike')">👎 ${p.dislikes || 0}</button>
-                        <button class="react-chip-btn ${p.userReact === 'love' ? 'active' : ''}" onclick="toggleReaction(${idx}, 'love')">❤️ ${p.loves || 0}</button>
-                        <button class="react-chip-btn ${p.userReact === 'fire' ? 'active' : ''}" onclick="toggleReaction(${idx}, 'fire')">🔥 ${p.fires || 0}</button>
-                        <button class="react-chip-btn ${p.userReact === 'haha' ? 'active' : ''}" onclick="toggleReaction(${idx}, 'haha')">😂 ${p.hahas || 0}</button>
-                    </div>
+        document.getElementById('notice-feed').innerHTML = state.notices.length === 0
+            ? `<div class="mobile-card" style="text-align:center; color:var(--muted); font-size:0.86rem;">কোনো নোটিশ নেই।</div>`
+            : state.notices.map(n => `
+                <div class="feed-card" style="border-left:4px solid var(--brand-red);">
+                    <div class="feed-top"><span>📢 নোটিশ</span><span style="color:var(--muted); font-size:0.74rem;">${n.time}</span></div>
+                    <div class="feed-body-text">${escapeHtml(n.text)}</div>
                 </div>
             `).join('');
-        }
-    }
 
-    function readAndCompressImage(file, maxWidth = 600, quality = 0.72) {
-        return new Promise((resolve) => {
-            if (!file) return resolve(null);
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                const img = new Image();
-                img.onload = () => {
-                    const canvas = document.createElement('canvas');
-                    let w = img.width;
-                    let h = img.height;
-                    if (w > maxWidth) {
-                        h = Math.round((h * maxWidth) / w);
-                        w = maxWidth;
-                    }
-                    canvas.width = w;
-                    canvas.height = h;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, w, h);
-                    resolve(canvas.toDataURL('image/jpeg', quality));
-                };
-                img.onerror = () => resolve(e.target.result);
-                img.src = e.target.result;
-            };
-            reader.readAsDataURL(file);
-        });
-    }
-
-    async function createSocialPost() {
-        const author = document.getElementById('post-author').value.trim() || (state.currentUser ? state.currentUser.name : "দর্শক");
-        const text = document.getElementById('post-text').value.trim();
-        const file = document.getElementById('post-image-file').files[0];
-
-        if(!text && !file) {
-            alert("কিছু লিখুন অথবা ছবি নির্বাচন করুন!");
-            return;
-        }
-
-        const imageSrc = await readAndCompressImage(file, 640, 0.74);
-
-        state.posts.unshift({
-            author,
-            text,
-            image: imageSrc || "",
-            time: new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' }),
-            likes: 0, dislikes: 0, loves: 0, fires: 0, hahas: 0,
-            userReact: null
-        });
-
-        document.getElementById('post-text').value = '';
-        document.getElementById('post-image-file').value = '';
-        broadcastPushNotification(`📸 ${author} নতুন পোস্ট শেয়ার করেছেন!`);
-    }
-
-    function toggleReaction(postIndex, type) {
-        const post = state.posts[postIndex];
-        if (!post) return;
-
-        if (post.userReact === 'like') post.likes = Math.max(0, (post.likes || 0) - 1);
-        if (post.userReact === 'dislike') post.dislikes = Math.max(0, (post.dislikes || 0) - 1);
-        if (post.userReact === 'love') post.loves = Math.max(0, (post.loves || 0) - 1);
-        if (post.userReact === 'fire') post.fires = Math.max(0, (post.fires || 0) - 1);
-        if (post.userReact === 'haha') post.hahas = Math.max(0, (post.hahas || 0) - 1);
-
-        if (post.userReact === type) {
-            post.userReact = null;
-        } else {
-            post.userReact = type;
-            if (type === 'like') post.likes = (post.likes || 0) + 1;
-            if (type === 'dislike') post.dislikes = (post.dislikes || 0) + 1;
-            if (type === 'love') post.loves = (post.loves || 0) + 1;
-            if (type === 'fire') post.fires = (post.fires || 0) + 1;
-            if (type === 'haha') post.hahas = (post.hahas || 0) + 1;
-        }
-        syncStateToCloud();
-    }
-
-    function loadTeamForEdit() {
-        const idx = document.getElementById('edit-team-select').value;
-        if(state.teams[idx]) {
-            document.getElementById('edit-team-name').value = state.teams[idx].name;
-            document.getElementById('edit-team-p1-name').value = state.teams[idx].p1Name;
-            document.getElementById('edit-team-p2-name').value = state.teams[idx].p2Name;
-        }
-    }
-
-    async function saveEditedTeam() {
-        const idx = document.getElementById('edit-team-select').value;
-        const team = state.teams[idx];
-        if(!team) return;
-
-        const oldName = team.name;
-        const newName = document.getElementById('edit-team-name').value.trim();
-        const newP1Name = document.getElementById('edit-team-p1-name').value.trim();
-        const newP2Name = document.getElementById('edit-team-p2-name').value.trim();
-
-        if(newName) {
-            team.name = newName;
-            if(state.currentMatch.teamA === oldName) state.currentMatch.teamA = newName;
-            if(state.currentMatch.teamB === oldName) state.currentMatch.teamB = newName;
-            state.completedMatches.forEach(cm => {
-                if (cm.teamA === oldName) cm.teamA = newName;
-                if (cm.teamB === oldName) cm.teamB = newName;
-                if (cm.winner === oldName) cm.winner = newName;
-            });
-        }
-        if(newP1Name) team.p1Name = newP1Name;
-        if(newP2Name) team.p2Name = newP2Name;
-
-        const p1Data = await readAndCompressImage(document.getElementById('edit-team-p1-file').files[0], 260, 0.78);
-        const p2Data = await readAndCompressImage(document.getElementById('edit-team-p2-file').files[0], 260, 0.78);
-
-        if(p1Data) team.p1 = p1Data;
-        if(p2Data) team.p2 = p2Data;
-
-        document.getElementById('edit-team-p1-file').value = '';
-        document.getElementById('edit-team-p2-file').value = '';
-
-        render();
-        broadcastPushNotification(`🖼️ "${team.name}" দলের তথ্য আপডেট হয়েছে।`);
-        alert("✅ আপডেট হয়েছে!");
-    }
-
-    async function addTeam() {
-        const nameInput = document.getElementById('new-team-name').value.trim();
-        if(!nameInput) { alert("দলের নাম লিখুন!"); return; }
-
-        const p1Name = document.getElementById('new-team-p1-name').value.trim() || "খেলোয়াড় ১";
-        const p2Name = document.getElementById('new-team-p2-name').value.trim() || "খেলোয়াড় ২";
-
-        const p1Data = await readAndCompressImage(document.getElementById('new-team-p1-file').files[0], 260, 0.78);
-        const p2Data = await readAndCompressImage(document.getElementById('new-team-p2-file').files[0], 260, 0.78);
-        const defaultAvatar = "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80";
-
-        state.teams.push({ 
-            name: nameInput, 
-            p1Name,
-            p2Name,
-            p1: p1Data || defaultAvatar,
-            p2: p2Data || defaultAvatar,
-            played: 0, won: 0, lost: 0, points: 0, netMargin: 0
-        });
-
-        document.getElementById('new-team-name').value = '';
-        document.getElementById('new-team-p1-name').value = '';
-        document.getElementById('new-team-p2-name').value = '';
-        document.getElementById('new-team-p1-file').value = '';
-        document.getElementById('new-team-p2-file').value = '';
-        broadcastPushNotification(`➕ নতুন দল যুক্ত হয়েছে: ${nameInput}`);
-        alert("✅ নতুন দল যুক্ত হয়েছে!");
-    }
-
-    function addNotice(text, shouldPush = true) {
-        state.notices.unshift({ text, time: new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' }) });
-        if (shouldPush) {
-            broadcastPushNotification(`📢 নোটিশ: ${text}`);
-        }
-    }
-
-    function postNotice() {
-        const input = document.getElementById('notice-input');
-        if(!input.value.trim()) return;
-        const msg = input.value.trim();
-        addNotice(msg, true);
-        input.value = '';
-        switchTab('visitor');
-    }
-
-    document.getElementById('reg-captcha').addEventListener('input', function() {
-        this.value = normalizeDigits(this.value).slice(0, 4);
-    });
-
-    
-    
-    function renderNoticesAndRulesUI() {
-        const noticeFeedEl = document.getElementById('notice-feed');
-        if (noticeFeedEl) {
-            noticeFeedEl.innerHTML = (state.notices && state.notices.length)
-                ? state.notices.map((n, idx) => `
-                    <div class="feed-card" style="border-left:4px solid var(--brand-red);">
-                        <div style="font-size:0.88rem; font-weight:600;">${escapeHtml(n.text)}</div>
-                        <small style="color:var(--muted); font-size:0.72rem;">🕒 ${escapeHtml(n.time || '')}</small>
-                    </div>
-                `).join('')
-                : '<div class="mobile-card" style="text-align:center; color:var(--muted); font-size:0.86rem;">কোনো নোটিশ নেই</div>';
-        }
-
-        const adminNoticeEl = document.getElementById('admin-notices-manage-list');
-        if (adminNoticeEl) {
-            adminNoticeEl.innerHTML = (state.notices && state.notices.length)
-                ? state.notices.map((n, idx) => `
-                    <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:8px 10px; margin-bottom:6px; font-size:0.8rem;">
+        const adminNoticesEl = document.getElementById('admin-notices-manage-list');
+        if (adminNoticesEl) {
+            adminNoticesEl.innerHTML = (!state.notices || state.notices.length === 0)
+                ? `<div style="font-size:0.78rem; color:#64748b;">কোনো নোটিশ নেই।</div>`
+                : state.notices.map(n => `
+                    <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:9px; padding:8px 10px; margin-bottom:6px; font-size:0.8rem;">
                         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px;">
                             <div>
                                 <div style="font-weight:700; color:#0f172a;">${escapeHtml(n.text)}</div>
-                                <div style="font-size:0.7rem; color:#64748b;">🕒 ${escapeHtml(n.time || '')}</div>
+                                <div style="font-size:0.68rem; color:#64748b;">🕒 ${escapeHtml(n.time || '')}</div>
                             </div>
                             <div style="display:flex; gap:4px; flex-shrink:0;">
-                                <button type="button" onclick="toggleEditNotice(${idx})" style="background:#0284c7; color:#fff; border:none; padding:4px 8px; border-radius:6px; font-weight:700; cursor:pointer;">✏️ Edit</button>
-                                <button type="button" onclick="deleteNoticeItem(${idx})" style="background:#dc2626; color:#fff; border:none; padding:4px 8px; border-radius:6px; font-weight:700; cursor:pointer;">🗑️ ডিলিট</button>
+                                <button type="button" onclick="toggleEditNoticeItem(${n.id})" style="background:#0284c7; color:#fff; border:none; padding:3px 7px; border-radius:6px; font-weight:700; cursor:pointer; font-size:0.72rem;">✏️ Edit</button>
+                                <button type="button" onclick="deleteNoticeItem(${n.id})" style="background:#dc2626; color:#fff; border:none; padding:3px 7px; border-radius:6px; font-weight:700; cursor:pointer; font-size:0.72rem;">✕</button>
                             </div>
                         </div>
-                        <div id="edit-notice-box-${idx}" style="display:none; margin-top:8px;">
-                            <textarea id="edit-notice-input-${idx}" rows="2" style="margin-bottom:6px; font-size:0.8rem;">${escapeHtml(n.text)}</textarea>
-                            <button type="button" onclick="saveEditedNotice(${idx})" style="background:#16a34a; color:#fff; border:none; padding:5px 10px; border-radius:6px; font-weight:700; cursor:pointer; font-size:0.76rem;">💾 সেভ করুন</button>
+                        <div id="edit-notice-box-${n.id}" style="display:none; margin-top:7px; padding-top:7px; border-top:1px dashed #94a3b8;">
+                            <textarea id="edit-notice-input-${n.id}" rows="2" style="font-size:0.78rem; margin-bottom:5px;">${escapeHtml(n.text)}</textarea>
+                            <div style="display:flex; gap:5px;">
+                                <button type="button" onclick="saveEditedNoticeItem(${n.id})" style="flex:1; background:#16a34a; color:#fff; border:none; padding:5px; border-radius:6px; font-weight:700; cursor:pointer; font-size:0.74rem;">💾 সেভ</button>
+                                <button type="button" onclick="toggleEditNoticeItem(${n.id})" style="background:#64748b; color:#fff; border:none; padding:5px 9px; border-radius:6px; font-weight:700; cursor:pointer; font-size:0.74rem;">বাতিল</button>
+                            </div>
                         </div>
                     </div>
-                `).join('')
-                : '<div style="font-size:0.78rem; color:#64748b;">কোনো নোটিশ যুক্ত নেই।</div>';
-        }
-
-        const rulesList = Array.isArray(state.rules) ? state.rules : [];
-        const modalRulesEl = document.getElementById('rules-modal-body');
-        if (modalRulesEl) {
-            modalRulesEl.innerHTML = rulesList.length
-                ? `<div class="rules-list-box"><ol style="margin:0; padding-left:18px;">${
-                    rulesList.map(r => `<li>${escapeHtml(r.text)}</li>`).join('')
-                  }</ol></div>`
-                : '<div class="rules-list-box" style="text-align:center; color:#64748b;">কোনো নিয়মাবলী যুক্ত নেই।</div>';
+                `).join('');
         }
 
         const adminRulesEl = document.getElementById('admin-rules-manage-list');
         if (adminRulesEl) {
-            adminRulesEl.innerHTML = rulesList.length
-                ? rulesList.map((r, idx) => `
-                    <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:8px 10px; margin-bottom:6px; font-size:0.8rem;">
-                        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px;">
-                            <div style="font-weight:600; color:#0f172a;"><strong>#${idx + 1}.</strong> ${escapeHtml(r.text)}</div>
-                            <div style="display:flex; gap:4px; flex-shrink:0;">
-                                <button type="button" onclick="toggleEditRule(${idx})" style="background:#0284c7; color:#fff; border:none; padding:4px 8px; border-radius:6px; font-weight:700; cursor:pointer;">✏️ Edit</button>
-                                <button type="button" onclick="deleteRuleItem(${idx})" style="background:#dc2626; color:#fff; border:none; padding:4px 8px; border-radius:6px; font-weight:700; cursor:pointer;">🗑️ ডিলিট</button>
-                            </div>
-                        </div>
-                        <div id="edit-rule-box-${idx}" style="display:none; margin-top:8px;">
-                            <textarea id="edit-rule-input-${idx}" rows="2" style="margin-bottom:6px; font-size:0.8rem;">${escapeHtml(r.text)}</textarea>
-                            <button type="button" onclick="saveEditedRule(${idx})" style="background:#16a34a; color:#fff; border:none; padding:5px 10px; border-radius:6px; font-weight:700; cursor:pointer; font-size:0.76rem;">💾 সেভ করুন</button>
+            const rulesArr = (state.rules && state.rules.length > 0) ? state.rules : defaultState.rules;
+            adminRulesEl.innerHTML = rulesArr.map((r, idx) => `
+                <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:9px; padding:8px 10px; margin-bottom:6px; font-size:0.8rem;">
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px;">
+                        <div style="font-weight:600; color:#0f172a;"><strong>${idx + 1}.</strong> ${escapeHtml(r.text)}</div>
+                        <div style="display:flex; gap:4px; flex-shrink:0;">
+                            <button type="button" onclick="toggleEditRuleItem(${r.id})" style="background:#0284c7; color:#fff; border:none; padding:3px 7px; border-radius:6px; font-weight:700; cursor:pointer; font-size:0.72rem;">✏️ Edit</button>
+                            <button type="button" onclick="deleteRuleItem(${r.id})" style="background:#dc2626; color:#fff; border:none; padding:3px 7px; border-radius:6px; font-weight:700; cursor:pointer; font-size:0.72rem;">✕</button>
                         </div>
                     </div>
-                `).join('')
-                : '<div style="font-size:0.78rem; color:#64748b;">কোনো নিয়মাবলী নেই।</div>';
+                    <div id="edit-rule-box-${r.id}" style="display:none; margin-top:7px; padding-top:7px; border-top:1px dashed #94a3b8;">
+                        <textarea id="edit-rule-input-${r.id}" rows="2" style="font-size:0.78rem; margin-bottom:5px;">${escapeHtml(r.text)}</textarea>
+                        <div style="display:flex; gap:5px;">
+                            <button type="button" onclick="saveEditedRuleItem(${r.id})" style="flex:1; background:#16a34a; color:#fff; border:none; padding:5px; border-radius:6px; font-weight:700; cursor:pointer; font-size:0.74rem;">💾 সেভ</button>
+                            <button type="button" onclick="toggleEditRuleItem(${r.id})" style="background:#64748b; color:#fff; border:none; padding:5px 9px; border-radius:6px; font-weight:700; cursor:pointer; font-size:0.74rem;">বাতিল</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
         }
+
+        const emojis = ['🔥', '🏆', '👏', '❤️', '🎯'];
+        const currentUserName = state.currentUser ? state.currentUser.name : 'অতিথি';
+        document.getElementById('social-feed').innerHTML = state.posts.map(p => {
+            const reactButtons = emojis.map(e => {
+                const users = (p.reactions && p.reactions[e]) ? p.reactions[e] : [];
+                const isActive = users.includes(currentUserName);
+                return `<button type="button" class="react-chip-btn ${isActive ? 'active' : ''}" onclick="toggleReaction(${p.id}, '${e}')">${e} ${users.length}</button>`;
+            }).join('');
+
+            return `
+                <div class="feed-card">
+                    <div class="feed-top"><span>👤 ${escapeHtml(p.author)}</span><span style="color:var(--muted); font-size:0.74rem;">🕒 ${p.time}</span></div>
+                    ${p.text ? `<div class="feed-body-text">${escapeHtml(p.text)}</div>` : ''}
+                    ${p.image ? `<img src="${p.image}" class="feed-photo">` : ''}
+                    <div class="react-strip">${reactButtons}</div>
+                </div>
+            `;
+        }).join('');
+
+        renderLiveLotteryAdminUI();
     }
 
-    function toggleEditNotice(idx) {
-        const box = document.getElementById(`edit-notice-box-${idx}`);
-        if (!box) return;
-        box.style.display = (box.style.display === 'none' || !box.style.display) ? 'block' : 'none';
+    initGutiButtons();
+    const lotteryStartInput = document.getElementById('lottery-start-date');
+    if (lotteryStartInput && !lotteryStartInput.value) {
+        lotteryStartInput.value = getTodayDateKey();
     }
-
-    function saveEditedNotice(idx) {
-        const inp = document.getElementById(`edit-notice-input-${idx}`);
-        if (!inp || !state.notices[idx]) return;
-        const val = inp.value.trim();
-        if (!val) {
-            alert("নোটিশের লেখা খালি রাখা যাবে না!");
-            return;
-        }
-        state.notices[idx].text = val;
-        renderNoticesAndRulesUI();
-        syncStateToCloud();
-        alert("✅ নোটিশ আপডেট হয়েছে!");
-    }
-
-    function deleteNoticeItem(idx) {
-        if (!confirm("এই নোটিশটি ডিলিট করবেন?")) return;
-        state.notices.splice(idx, 1);
-        renderNoticesAndRulesUI();
-        syncStateToCloud();
-    }
-
-    function addRuleItem() {
-        const inp = document.getElementById('rule-input');
-        if (!inp) return;
-        const val = inp.value.trim();
-        if (!val) {
-            alert("নিয়মাবলীর লেখা লিখুন!");
-            return;
-        }
-        if (!Array.isArray(state.rules)) state.rules = [];
-        state.rules.push({ id: Date.now(), text: val });
-        inp.value = '';
-        renderNoticesAndRulesUI();
-        syncStateToCloud();
-        alert("✅ নতুন নিয়মাবলী যুক্ত হয়েছে!");
-    }
-
-    function toggleEditRule(idx) {
-        const box = document.getElementById(`edit-rule-box-${idx}`);
-        if (!box) return;
-        box.style.display = (box.style.display === 'none' || !box.style.display) ? 'block' : 'none';
-    }
-
-    function saveEditedRule(idx) {
-        const inp = document.getElementById(`edit-rule-input-${idx}`);
-        if (!inp || !state.rules[idx]) return;
-        const val = inp.value.trim();
-        if (!val) {
-            alert("নিয়মাবলীর লেখা খালি রাখা যাবে না!");
-            return;
-        }
-        state.rules[idx].text = val;
-        renderNoticesAndRulesUI();
-        syncStateToCloud();
-        alert("✅ নিয়মাবলী আপডেট হয়েছে!");
-    }
-
-    function deleteRuleItem(idx) {
-        if (!confirm("এই নিয়মাবলীটি ডিলিট করবেন?")) return;
-        state.rules.splice(idx, 1);
-        renderNoticesAndRulesUI();
-        syncStateToCloud();
-    }
-
-    function openRulesModal() {
-        const el = document.getElementById('rules-modal');
-        if (el) el.style.display = 'flex';
-    }
-
-    function closeRulesModal() {
-        const el = document.getElementById('rules-modal');
-        if (el) el.style.display = 'none';
-    }
-
-    function toggleScoreboardFullscreen() {
-        const sb = document.getElementById('home-live-scoreboard');
-        const btn = document.getElementById('sb-fullscreen-btn');
-        if (!sb) return;
-        const isFs = sb.classList.toggle('is-fullscreen');
-        if (btn) {
-            btn.innerText = isFs ? '✕ স্বাভাবিক ভিউ' : '⛶ ফুল স্ক্রিন';
-        }
-        if (isFs && sb.requestFullscreen) {
-            sb.requestFullscreen().catch(() => {});
-        } else if (!isFs && document.fullscreenElement && document.exitFullscreen) {
-            document.exitFullscreen().catch(() => {});
-        }
-    }
-
-    function animateMatchupNames() {
-        ['v-teamA', 'v-teamB', 'sb-nameA', 'sb-nameB'].forEach(id => {
-            const el = document.getElementById(id);
-            if (el) {
-                el.classList.remove('anim-name-slide');
-                void el.offsetWidth;
-                el.classList.add('anim-name-slide');
-            }
-        });
-    }
-
-    window.onload = () => { 
-        trackVisitorEntryCloud();
-        initGutiButtons();
-        checkVisitorLogin();
-        render(); 
-    };
+    trackVisitorEntryCloud();
+    render();
+    renderLivePanel();
+    checkVisitorLogin();
 </script>
-
 </body>
 </html>
