@@ -1413,6 +1413,67 @@
             line-height: 1.5;
         }
 
+    
+        .robin-toggle-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: #eef2ff;
+            border: 1.5px solid #93c5fd;
+            border-radius: 12px;
+            padding: 10px 12px;
+            margin-bottom: 10px;
+        }
+        .robin-toggle-title {
+            font-size: 0.86rem;
+            font-weight: 800;
+            color: #0f172a;
+        }
+        .robin-toggle-sub {
+            font-size: 0.72rem;
+            color: #475569;
+            margin-top: 2px;
+        }
+        .robin-switch {
+            position: relative;
+            display: inline-block;
+            width: 52px;
+            height: 28px;
+            flex-shrink: 0;
+        }
+        .robin-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .robin-slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background-color: #94a3b8;
+            transition: .25s;
+            border-radius: 28px;
+        }
+        .robin-slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .25s;
+            border-radius: 50%;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.25);
+        }
+        .robin-switch input:checked + .robin-slider {
+            background-color: #16a34a;
+        }
+        .robin-switch input:checked + .robin-slider:before {
+            transform: translateX(24px);
+        }
+
     </style>
 </head>
 <body>
@@ -1978,6 +2039,17 @@
                     </label>
                 </div>
 
+                <div class="robin-toggle-box">
+                    <div>
+                        <div class="robin-toggle-title">📅 রবিন রাউন্ড শিডিউল সেকশন (ON / OFF)</div>
+                        <div class="robin-toggle-sub" id="robin-section-toggle-status">OFF করলে হোম পেজে রবিন রাউন্ডের শিডিউল কার্ড লুকানো থাকবে</div>
+                    </div>
+                    <label class="robin-switch" title="রবিন রাউন্ড শিডিউল অন/অফ">
+                        <input type="checkbox" id="chk-robin-schedule-section" checked onchange="toggleRobinScheduleSection(this.checked)">
+                        <span class="robin-slider"></span>
+                    </label>
+                </div>
+
                 <div class="m-field">
                     <label>টুর্নামেন্ট শুরুর তারিখ (প্রতিদিন ২টি স্লট: সন্ধ্যা ৬:৩০ ও রাত ৮:৩০ • একই দিনে ১ টিমের ২ খেলা নেই):</label>
                     <input type="date" id="lottery-start-date">
@@ -2364,6 +2436,7 @@
         latestAlert: { id: 0, text: "" },
         liveScheduleDraw: {
             publishedMatches: [],
+            showRobinScheduleSection: true,
             roundVisibility: { robin: true, semi: false, final: false }
         }
     };
@@ -2392,6 +2465,7 @@
             latestAlert: state.latestAlert || { id: 0, text: "" },
             liveScheduleDraw: state.liveScheduleDraw || {
                 publishedMatches: [],
+                showRobinScheduleSection: true,
                 roundVisibility: { robin: true, semi: false, final: false }
             }
         };
@@ -2472,6 +2546,7 @@
         const cSched = cloudData.liveScheduleDraw || {};
         state.liveScheduleDraw = {
             publishedMatches: Array.isArray(cSched.publishedMatches) ? cSched.publishedMatches : [],
+            showRobinScheduleSection: cSched.showRobinScheduleSection !== undefined ? Boolean(cSched.showRobinScheduleSection) : true,
             roundVisibility: {
                 robin: cSched.roundVisibility && cSched.roundVisibility.robin !== undefined ? Boolean(cSched.roundVisibility.robin) : true,
                 semi: cSched.roundVisibility && cSched.roundVisibility.semi !== undefined ? Boolean(cSched.roundVisibility.semi) : false,
@@ -2508,6 +2583,16 @@
             semi: sChk ? sChk.checked : false,
             final: fChk ? fChk.checked : false
         };
+        syncStateToCloud();
+    }
+
+    function toggleRobinScheduleSection(isEnabled) {
+        if (!state.liveScheduleDraw) {
+            state.liveScheduleDraw = { publishedMatches: [], showRobinScheduleSection: true, roundVisibility: { robin: true, semi: false, final: false } };
+        }
+        state.liveScheduleDraw.showRobinScheduleSection = Boolean(isEnabled);
+        renderAutoTodaySchedule();
+        renderLiveLotteryAdminUI();
         syncStateToCloud();
     }
 
@@ -2752,6 +2837,17 @@
         if (rChk) rChk.checked = Boolean(vis.robin);
         if (sChk) sChk.checked = Boolean(vis.semi);
         if (fChk) fChk.checked = Boolean(vis.final);
+        const showRobinSec = state.liveScheduleDraw.showRobinScheduleSection !== undefined
+            ? Boolean(state.liveScheduleDraw.showRobinScheduleSection)
+            : true;
+        const robinSecChk = document.getElementById('chk-robin-schedule-section');
+        if (robinSecChk) robinSecChk.checked = showRobinSec;
+        const robinSecStatus = document.getElementById('robin-section-toggle-status');
+        if (robinSecStatus) {
+            robinSecStatus.innerText = showRobinSec
+                ? 'বর্তমানে ON (হোম পেজে রবিন রাউন্ড শিডিউল দেখাচ্ছে)'
+                : 'বর্তমানে OFF (হোম পেজে রবিন রাউন্ড শিডিউল লুকানো আছে)';
+        }
 
         const qStatus = document.getElementById('live-lottery-queue-status');
         if (qStatus) {
@@ -4533,6 +4629,14 @@
     function renderAutoTodaySchedule() {
         const container = document.getElementById('auto-today-schedule-container');
         if (!container) return;
+
+        const showRobinSec = state.liveScheduleDraw && state.liveScheduleDraw.showRobinScheduleSection !== undefined
+            ? Boolean(state.liveScheduleDraw.showRobinScheduleSection)
+            : true;
+        if (!showRobinSec) {
+            container.innerHTML = '';
+            return;
+        }
 
         const pub = (state.liveScheduleDraw && Array.isArray(state.liveScheduleDraw.publishedMatches))
             ? state.liveScheduleDraw.publishedMatches
